@@ -22,4 +22,5 @@ urlpatterns = [
     path('',include('authentication.urls')),
     path('inventory/',include('inventory.urls')),
     path('sales/',include('sales.urls')),
+    path('hr/',include('hr.urls')),
 ]

@@ -1,0 +1,737 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Employee Attendance{% endblock %}
+
+{% block extra_css %}
+<style>
+    .attendance-container {
+        margin-left: 250px;
+        padding: 25px;
+        min-height: 100vh;
+        background: #f5f7fb;
+        box-sizing: border-box;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .page-header h2 {
+        margin: 0;
+        color: #1e293b;
+        font-size: 24px;
+    }
+
+    .page-header p {
+        color: #64748b;
+        font-size: 14px;
+        margin: 6px 0 0;
+    }
+
+    .btn {
+        display: inline-block;
+        border: none;
+        border-radius: 7px;
+        padding: 11px 17px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: #2563eb;
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #334155;
+        color: white;
+    }
+
+    .attendance-card {
+        background: white;
+        padding: 22px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .filter-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .filter-section h3 {
+        margin: 0;
+        color: #1e293b;
+    }
+
+    .date-selector {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .date-selector input,
+    .date-selector select {
+        padding: 10px;
+        border: 1px solid #dbe1ea;
+        border-radius: 6px;
+        background: white;
+    }
+
+    /* Monthly Attendance Table */
+
+    .table-wrapper {
+        overflow-x: auto;
+        max-width: 100%;
+        border: 1px solid #e2e8f0;
+        border-radius: 7px;
+    }
+
+    .attendance-table {
+        width: max-content;
+        min-width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13px;
+    }
+
+    .attendance-table th,
+    .attendance-table td {
+        padding: 13px 15px;
+        text-align: center;
+        border-bottom: 1px solid #e8edf3;
+        border-right: 1px solid #e8edf3;
+        white-space: nowrap;
+    }
+
+    .attendance-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .employee-column {
+        position: sticky;
+        left: 0;
+        z-index: 3;
+        min-width: 180px;
+        text-align: left !important;
+        background: white;
+        color: #334155;
+        font-weight: 600;
+    }
+
+    .attendance-table thead .employee-column {
+        background: #f1f5f9;
+        z-index: 4;
+    }
+
+    .attendance-table tbody tr:hover td {
+        background: #f8fafc;
+    }
+
+    .attendance-table tbody tr:hover .employee-column {
+        background: #f8fafc;
+    }
+
+    .status-present {
+        color: #15803d;
+        font-weight: 700;
+    }
+
+    .status-absent {
+        color: #dc2626;
+        font-weight: 700;
+    }
+
+    .status-halfday {
+        color: #d97706;
+        font-weight: 700;
+    }
+
+    .status-leave {
+        color: #7c3aed;
+        font-weight: 700;
+    }
+
+    .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-top: 20px;
+        color: #475569;
+        font-size: 13px;
+    }
+
+    /* Daily Attendance Form */
+
+    .employee-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        max-height: 600px;
+        overflow-y: auto;
+        padding: 2px 6px 2px 2px;
+    }
+
+    .employee-attendance {
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        padding: 17px;
+        background: white;
+    }
+
+    .employee-name {
+        font-size: 15px;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 14px;
+    }
+
+    .attendance-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .attendance-option {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 13px;
+        border: 1px solid #dbe1ea;
+        border-radius: 6px;
+        color: #475569;
+        font-size: 13px;
+        cursor: pointer;
+    }
+
+    .attendance-option:has(input:checked) {
+        background: #eff6ff;
+        border-color: #2563eb;
+        color: #1d4ed8;
+        font-weight: 600;
+    }
+
+    .attendance-option input {
+        accent-color: #2563eb;
+        cursor: pointer;
+    }
+
+    .form-footer {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 22px;
+    }
+
+    .empty-message {
+        text-align: center;
+        padding: 40px 15px;
+        color: #64748b;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 15px;
+        margin-top: 22px;
+    }
+
+    .pagination a {
+        text-decoration: none;
+        color: #2563eb;
+        padding: 8px 13px;
+        border: 1px solid #dbe1ea;
+        border-radius: 6px;
+    }
+
+    .pagination span {
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    @media(max-width: 768px) {
+        .attendance-container {
+            margin-left: 0;
+            padding: 15px;
+        }
+
+        .attendance-card {
+            padding: 15px;
+        }
+
+        .attendance-options {
+            gap: 8px;
+        }
+
+        .attendance-option {
+            padding: 8px;
+        }
+
+        .page-header {
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="attendance-container">
+
+    {% if no_outlet %}
+
+        <div class="attendance-card empty-message">
+            <h3>No Outlet Assigned</h3>
+            <p>You don't have an active outlet assigned to you.</p>
+        </div>
+
+    {% else %}
+
+        {% if daily_view %}
+
+            <!-- =================================
+                 DAILY ATTENDANCE FORM
+            ================================== -->
+
+            <div class="page-header">
+
+                <div>
+                    <h2>Daily Attendance</h2>
+                    <p>Mark attendance for your outlet employees.</p>
+                </div>
+
+                <a href="{% url 'attendance' %}"
+                   class="btn btn-secondary">
+                    View Monthly Attendance
+                </a>
+
+            </div>
+
+
+            <div class="attendance-card">
+
+                <!-- Date Selector -->
+
+                <div class="filter-section">
+
+                    <h3>Attendance Details</h3>
+
+                    <form method="GET"
+                          action="{% url 'attendance' %}"
+                          class="date-selector">
+
+                        <input type="hidden"
+                               name="view"
+                               value="daily">
+
+                        <input type="date"
+                               name="date"
+                               value="{{ selected_date|date:'Y-m-d' }}"
+                               required>
+
+                        <button type="submit"
+                                class="btn btn-secondary">
+                            Load Date
+                        </button>
+
+                    </form>
+
+                </div>
+
+
+                {% if employee_rows %}
+
+                    <!-- Bulk Attendance Form -->
+
+                    <form method="POST"
+                          action="{% url 'attendance' %}?view=daily">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="date"
+                               value="{{ selected_date|date:'Y-m-d' }}">
+
+
+                        <div class="employee-list">
+
+                            {% for row in employee_rows %}
+
+                                <div class="employee-attendance">
+
+                                    <div class="employee-name">
+                                        {{ row.employee.first_name }}
+                                        {{ row.employee.last_name }}
+                                    </div>
+
+
+                                    <div class="attendance-options">
+
+                                        <!-- Present -->
+
+                                        <label class="attendance-option">
+
+                                            <input type="radio"
+                                                   name="attendance_{{ row.employee.id }}"
+                                                   value="Present"
+                                                   {% if row.status == 'Present' %}checked{% endif %}>
+
+                                            Present
+
+                                        </label>
+
+
+                                        <!-- Absent -->
+
+                                        <label class="attendance-option">
+
+                                            <input type="radio"
+                                                   name="attendance_{{ row.employee.id }}"
+                                                   value="Absent"
+                                                   {% if row.status == 'Absent' %}checked{% endif %}>
+
+                                            Absent
+
+                                        </label>
+
+
+                                        <!-- Halfday -->
+
+                                        <label class="attendance-option">
+
+                                            <input type="radio"
+                                                   name="attendance_{{ row.employee.id }}"
+                                                   value="Halfday"
+                                                   {% if row.status == 'Halfday' %}checked{% endif %}>
+
+                                            Halfday
+
+                                        </label>
+
+
+                                        <!-- On Leave -->
+
+                                        <label class="attendance-option">
+
+                                            <input type="radio"
+                                                   name="attendance_{{ row.employee.id }}"
+                                                   value="On Leave"
+                                                   {% if row.status == 'On Leave' %}checked{% endif %}>
+
+                                            On Leave
+
+                                        </label>
+
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        <div class="form-footer">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Save Attendance
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                {% else %}
+
+                    <div class="empty-message">
+                        <h3>No Eligible Employees</h3>
+                        <p>No Staff or Sales employees found in your outlet.</p>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+        {% else %}
+
+            <!-- =================================
+                 MONTHLY ATTENDANCE REPORT
+            ================================== -->
+
+            <div class="page-header">
+
+                <div>
+                    <h2>Employee Attendance</h2>
+                    <p>Monthly attendance report for your outlet.</p>
+                </div>
+
+                <a href="{% url 'attendance' %}?view=daily"
+                   class="btn btn-primary">
+
+                    Mark Attendance
+
+                </a>
+
+            </div>
+
+
+            <div class="attendance-card">
+
+                <!-- Month and Year Selector -->
+
+                <div class="filter-section">
+
+                    <div>
+                        <h3>
+                            {{ month_name }} {{ selected_year }}
+                        </h3>
+
+                        <p style="color:#64748b;font-size:13px;">
+                            Monthly attendance report
+                        </p>
+                    </div>
+
+
+                    <form method="GET"
+                          action="{% url 'attendance' %}"
+                          class="date-selector">
+
+                        <select name="month">
+
+                            {% for number, name in month_choices %}
+
+                                <option value="{{ number }}"
+                                    {% if number == selected_month %}selected{% endif %}>
+
+                                    {{ name }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+
+                        <input type="number"
+                               name="year"
+                               value="{{ selected_year }}"
+                               min="1"
+                               max="9999"
+                               required>
+
+
+                        <button type="submit"
+                                class="btn btn-secondary">
+
+                            Apply
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+
+                <!-- Monthly Attendance Matrix -->
+
+                {% if employee_rows %}
+
+                    <div class="table-wrapper">
+
+                        <table class="attendance-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th class="employee-column">
+                                        Employee Name
+                                    </th>
+
+                                    {% for day in dates %}
+
+                                        <th>{{ day.day }}</th>
+
+                                    {% endfor %}
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody>
+
+                                {% for row in employee_rows %}
+
+                                    <tr>
+
+                                        <td class="employee-column">
+
+                                            {{ row.employee.first_name }}
+                                            {{ row.employee.last_name }}
+
+                                        </td>
+
+
+                                        {% for status in row.daily_statuses %}
+
+                                            <td>
+
+                                                {% if status == 'Present' %}
+
+                                                    <span class="status-present">
+                                                        P
+                                                    </span>
+
+                                                {% elif status == 'Absent' %}
+
+                                                    <span class="status-absent">
+                                                        A
+                                                    </span>
+
+                                                {% elif status == 'Halfday' %}
+
+                                                    <span class="status-halfday">
+                                                        HD
+                                                    </span>
+
+                                                {% elif status == 'On Leave' %}
+
+                                                    <span class="status-leave">
+                                                        L
+                                                    </span>
+
+                                                {% else %}
+
+                                                    —
+
+                                                {% endif %}
+
+                                            </td>
+
+                                        {% endfor %}
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-message">
+
+                        <h3>No Eligible Employees</h3>
+
+                        <p>
+                            No Staff or Sales employees found in your outlet.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- Attendance Legend -->
+
+                <div class="legend">
+
+                    <div>
+                        <span class="status-present">P</span>
+                        Present
+                    </div>
+
+                    <div>
+                        <span class="status-absent">A</span>
+                        Absent
+                    </div>
+
+                    <div>
+                        <span class="status-halfday">HD</span>
+                        Halfday
+                    </div>
+
+                    <div>
+                        <span class="status-leave">L</span>
+                        On Leave
+                    </div>
+
+                    <div>
+                        — Not Marked
+                    </div>
+
+                </div>
+
+
+                <!-- Pagination -->
+
+                {% if page_obj.has_other_pages %}
+
+                    <div class="pagination">
+
+                        {% if page_obj.has_previous %}
+
+                            <a href="?month={{ selected_month }}&year={{ selected_year }}&page={{ page_obj.previous_page_number }}">
+
+                                Previous
+
+                            </a>
+
+                        {% endif %}
+
+
+                        <span>
+
+                            Page {{ page_obj.number }}
+                            of {{ page_obj.paginator.num_pages }}
+
+                        </span>
+
+
+                        {% if page_obj.has_next %}
+
+                            <a href="?month={{ selected_month }}&year={{ selected_year }}&page={{ page_obj.next_page_number }}">
+
+                                Next
+
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
