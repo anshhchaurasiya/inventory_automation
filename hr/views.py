@@ -18,7 +18,7 @@ from hr.models import Attendance
 def attendance_view(request):
 
     # Step 1: Check Manager role
-    if request.user.role != 'Manager':
+    if request.user.role != 'Manager' and request.user.role != 'Admin':
         raise PermissionDenied
 
     # Step 2: Get outlets managed by the logged-in Manager

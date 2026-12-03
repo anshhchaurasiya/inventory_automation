@@ -406,15 +406,7 @@
         Dashboard
     </a>
 
-    <a href="{% url 'product-list' %}" class="menu-link">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-            stroke-linejoin="round">
-            <path d="m12 3 9 5-9 5-9-5 9-5Z" />
-            <path d="M3 8v9l9 5 9-5V8M12 13v9" />
-        </svg>
-        Products
-    </a>
-
+    {% if request.user.role == 'Manager' or request.user.role == 'Admin' %}
     <a href="{% url 'supplier-list' %}" class="menu-link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
             stroke-linejoin="round">
@@ -424,14 +416,7 @@
         </svg>
         Suppliers
     </a>
-
-    <a href="#" class="menu-link">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-            stroke-linejoin="round">
-            <path d="M3 5h18v14H3zM3 9h18M8 5v4M16 5v4" />
-        </svg>
-        Categories
-    </a>
+    {% endif %}
 
     <a href="{% url 'cart-page' %}" class="menu-link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
@@ -445,7 +430,7 @@
 
     <p class="menu-title">INVENTORY</p>
 
-    <a href="#" class="menu-link">
+    <a href="{% url 'product-list' %}" class="menu-link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
             stroke-linejoin="round">
             <path d="M4 19V5M4 19h17" />
@@ -455,7 +440,7 @@
         </svg>
         Stock Management
     </a>
-
+    {% if request.user.role == 'Manager' or request.user.role == 'Admin' %}
     <a href="#" class="menu-link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
             stroke-linejoin="round">
@@ -464,6 +449,7 @@
         </svg>
         Purchase Orders
     </a>
+    {% endif %}
 
     <a href="{% url 'order_history' %}" class="menu-link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
@@ -475,6 +461,19 @@
 
     <p class="menu-title">MANAGEMENT</p>
 
+    {% if request.user.role == 'Manager' or request.user.role == 'Admin' %}
+    <a href="{% url 'attendance' %}" class="menu-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <polyline points="16 11 18 13 22 9" />
+        </svg>
+        Attendance
+    </a>
+    {% endif %}
+
+    {% if request.user.role == 'Manager' or request.user.role == 'Admin' %}
     <a href="#" class="menu-link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
             stroke-linejoin="round">
@@ -483,6 +482,7 @@
         </svg>
         Reports
     </a>
+    {% endif %}
 
     <a href="#" class="menu-link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
