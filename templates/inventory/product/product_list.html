@@ -368,18 +368,19 @@
     <div class="product-header">
 
         <h2>Products</h2>
-
+        {% if request.user.role == 'Admin' or request.user.role == 'Manager' %}
         <div class="header-actions">
-
+            
             <a href="{% url 'product-add' %}" class="btn btn-primary">
                 + Add New Product
             </a>
-
+            
             <a href="{% url 'add-existing-product' %}" class="btn btn-secondary">
                 + Add Stock to Existing Product
             </a>
 
         </div>
+        {% endif %}
 
     </div>
 
@@ -410,11 +411,12 @@
                 </div>
 
                 <!-- Supplier Filter -->
-
+                {% if request.user.role == 'Admin' or request.user.role == 'Manager' %}
                 <div class="search-input">
                     <input type="text" name="supplier" placeholder="Supplier name..."
                         value="{{ request.GET.supplier|default:'' }}">
                 </div>
+                {% endif %}
 
                 <!-- Search Actions -->
 
@@ -457,9 +459,14 @@
                         <th>SKU</th>
                         <th>Product Name</th>
                         <th>Category</th>
+                        {% if request.user.role == 'Admin' or request.user.role == 'Manager' %}
                         <th>Supplier Name</th>
+                        {% endif %}
+                        {% if request.user.role == 'Admin' or request.user.role == 'Manager' %}
                         <th>Price Per Unit (₹)</th>
+                        {% endif %}
                         <th>GST (%)</th>
+                        <th> MRP(₹)</th>
                         <th>Current Stock</th>
                     </tr>
                 </thead>
@@ -489,18 +496,26 @@
                         <td class="product-category">
                             {{ product.category.name }}
                         </td>
-
+                        {% if request.user.role == 'Admin' or request.user.role == 'Manager' %}
                         <td class="product-supplier">
                             {{ product.supplier.name|default:"N/A" }}
                         </td>
+                        {% endif %}
 
+                        
+                        {% if request.user.role == 'Admin' or request.user.role == 'Manager' %}
                         <td class="product-price">
                             ₹{{ product.price }}
                         </td>
+                        {% endif %}
 
                         <td class="product-gst">
                             {{product.gst}}
                         </td>
+                        <td class="product-price">
+                            ₹{{ product.MRP }}
+                        </td>
+
 
                         <td>
                             {% if product.stock_quantity > 0 %}

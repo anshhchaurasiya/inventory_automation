@@ -10,10 +10,16 @@ class Product(models.Model):
     supplier=models.ForeignKey('Supplier', on_delete=models.PROTECT, related_name='products')
     price=models.DecimalField(max_digits=10, decimal_places=2)
     gst=models.DecimalField(max_digits=5, decimal_places=2, default=Decimal('0.00'))
+    MRP=models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0.00'))
     stock_quantity=models.IntegerField(default=0)
 
 
+    def save(self, *args, **kwargs):
 
+        # Calculate MRP based on price and GST
+        if self.MRP is None or self.MRP == 0:
+            self.MRP = self.price + (self.price * self.gst / Decimal('100.00'))
+        super().save(*args, **kwargs)
 
     class Meta:
         # Set your custom table name here

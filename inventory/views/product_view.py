@@ -46,12 +46,12 @@ class ProductView(View):
             reason = 'Initial stock'  # Set default reason if empty
         if serializer.is_valid():
             product=serializer.save()
-            StockMovement.objects.create(
-            product=product,  # Assuming you want to create a stock movement for the first product
-            movement_type='IN',
-            quantity=product.stock_quantity,
-            reason=reason
-        )
+        #     StockMovement.objects.create(
+        #     product=product,  # Assuming you want to create a stock movement for the first product
+        #     movement_type='IN',
+        #     quantity=product.stock_quantity,
+        #     reason=reason
+        # )
             return render(request, 'inventory/product/product_add.html', {
             'success': f"Successfully added {product.stock_quantity} items to stock for {product.name}."
         })
