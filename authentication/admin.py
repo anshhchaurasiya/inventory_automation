@@ -46,6 +46,7 @@ class CustomUserAdmin(UserAdmin):
                 'last_name',
                 'phone_number',
                 'role',
+                'outlet',
             )
         }),
 
@@ -73,6 +74,7 @@ class CustomUserAdmin(UserAdmin):
                 'last_name',
                 'phone_number',
                 'role',
+                'outlet',
                 'password1',
                 'password2',
                 'is_active',
