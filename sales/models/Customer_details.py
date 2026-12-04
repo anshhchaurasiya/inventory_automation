@@ -20,8 +20,8 @@ class CustomerDetails(models.Model):
         related_name='checkout_details'
     )
     customer_name = models.CharField(max_length=150)
-    phone = models.CharField(max_length=15)
-    email = models.EmailField()
+    phone = models.CharField(max_length=15,null=True, blank=True)
+    email = models.EmailField(null=True, blank=True)
     customer_type = models.CharField(
         max_length=20,
         choices=CUSTOMER_TYPE_CHOICES,
@@ -29,10 +29,10 @@ class CustomerDetails(models.Model):
     )
     company_name = models.CharField(max_length=200, null=True, blank=True)
     gstin = models.CharField(max_length=15, null=True, blank=True)
-    address = models.TextField()
-    city = models.CharField(max_length=100)
-    state = models.CharField(max_length=100)
-    pincode = models.CharField(max_length=10)
+    address = models.TextField(null=True, blank=True)
+    city = models.CharField(max_length=100,null=True, blank=True)
+    state = models.CharField(max_length=100,null=True, blank=True)
+    pincode = models.CharField(max_length=10,null=True, blank=True)
     payment_method = models.CharField(
         max_length=20,
         choices=PAYMENT_METHOD_CHOICES,
