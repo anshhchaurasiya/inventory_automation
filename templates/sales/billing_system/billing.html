@@ -1,0 +1,260 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Retail Billing & Cart{% endblock %}
+
+{% block extra_css %}
+<style>
+ :root{
+  --sidebar-width:250px;
+  --topbar-height:64px;
+  --navy:#172033;
+  --blue:#33445f;
+  --light:#f4f6f9;
+  --line:#e1e5eb;
+  --green:#168653;
+  --red:#c74654;
+  --text:#202938;
+  --muted:#697586;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:12px}
+body{
+  margin:0;
+  padding-top:0;
+  background:var(--light);
+  color:var(--text);
+  font:14px/1.5 Arial,sans-serif;
+  overflow-x:hidden;
+}
+/* Full-page billing layout: no reserved space for the host navbar or sidebar. */
+.sticky-top{
+  position:sticky;
+  top:0;
+  z-index:30;
+  margin-left:0;
+  width:100%;
+  background:var(--light);
+  box-shadow:0 4px 16px #1720330b;
+}
+header{
+  background:#fff;
+  color:var(--text);
+  padding:15px 28px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  flex-wrap:wrap;
+  border-bottom:1px solid var(--line);
+}
+.brand{font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px;color:#172033}
+.brand span{font-size:26px}
+.meta{display:flex;gap:9px;flex-wrap:wrap}
+.meta-card{
+  background:#f8fafc;
+  color:#172033;
+  padding:8px 12px;
+  border:1px solid #e5e9ef;
+  border-radius:8px;
+  min-width:112px;
+}
+.meta-card small{display:block;color:#697586;font-size:11px}.meta-card strong{font-size:13px}
+.search-section{
+  position:relative;
+  margin:0;
+  padding:13px 28px;
+  background:#fff;
+  border-bottom:1px solid var(--line);
+}
+.search-row{display:flex;gap:10px}
+.search-row input{flex:1;min-width:0;font-size:15px;padding:12px 14px}
+input{font:inherit;border:1px solid #cbd2dc;border-radius:8px;padding:10px;background:#fff;color:var(--text);width:100%;outline:none}
+input:focus{border-color:#64748b;box-shadow:0 0 0 3px #64748b18}
+button{border:0;border-radius:8px;padding:11px 17px;background:#26344d;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button:hover{filter:brightness(.96)}
+.suggestions{
+  position:absolute;top:calc(100% + 5px);left:28px;right:113px;
+  background:#fff;border:1px solid var(--line);border-radius:9px;
+  box-shadow:0 8px 25px #17203320;z-index:50;max-height:300px;overflow-y:auto;display:none
+}
+.suggestions.show{display:block}
+.suggestion{display:flex;justify-content:space-between;gap:15px;padding:12px 16px;border-bottom:1px solid #edf0f4;cursor:pointer}
+.suggestion:last-child{border-bottom:0}
+.suggestion:hover,.suggestion:focus{background:#f5f7fa}
+.suggestion-name{font-weight:700}.suggestion-info{font-size:12px;color:#687386;margin-top:3px}
+.suggestion-price{white-space:nowrap;font-weight:700;color:#172033;align-self:center}
+main{
+  padding:24px 28px 112px;
+  margin-left:0;
+  width:100%;
+  min-width:0;
+}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 2px 8px #17203308}
+.panel-title{background:#fff;color:#202938;padding:16px 20px;font-size:18px;font-weight:700;border-bottom:1px solid var(--line)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 10px;border:1px solid #e6eaf0;text-align:left;vertical-align:middle}
+th{background:#f6f7f9;color:#4b5565;font-size:12px;font-weight:700;white-space:nowrap}
+td input{min-width:75px;padding:8px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{padding:6px 10px;background:#eef1f5;color:#26344d}
+.qty input{width:62px;min-width:62px;text-align:center}
+.product-cell{display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:150px}
+.product-name{font-weight:600;color:#273449}
+.remove{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;padding:0;border:1px solid #e6e8ed;border-radius:7px;
+  background:#fff;color:#7b8492;font-size:17px;line-height:1
+}
+.remove:hover{background:#fff1f2;border-color:#f0c6cb;color:#bd3545;filter:none}
+.empty{padding:28px;text-align:center;color:#737b8d}
+.totals{background:#f7f8fa;padding:17px 22px;display:flex;justify-content:flex-end;gap:22px;align-items:center;font-size:15px;font-weight:700;border-top:1px solid var(--line)}
+.totals strong{color:#172033;font-size:24px;font-variant-numeric:tabular-nums}
+.checkout{
+  position:fixed;left:14px;right:14px;bottom:14px;
+  width:auto;margin:0;background:#26344d;font-size:16px;padding:14px;
+  border-radius:9px;z-index:40;box-shadow:0 5px 20px #17203320
+}
+.checkout:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:1100px){
+  header{padding:14px 20px}
+  .search-section{padding:12px 20px}
+  main{padding-left:20px;padding-right:20px}
+  .checkout{left:14px;right:14px}
+  .suggestions{left:20px;right:105px}
+  .meta-card{min-width:100px}
+}
+@media(max-width:768px){
+  header{align-items:flex-start;padding:13px 14px}
+  .brand{font-size:19px}
+  .meta-card{flex:1;min-width:90px}
+  .search-section{padding:10px 14px}
+  main{padding:16px 14px 100px}
+  table{min-width:850px}
+  .suggestions{left:14px;right:0}
+  .checkout{left:12px;right:12px;bottom:10px}
+}
+@media(max-width:560px){
+  .sticky-top,main{margin-left:0;width:100%}
+  header{padding:12px}
+  .search-section{padding:10px 12px}
+  main{padding:12px 12px 92px}
+  .search-row{gap:7px}
+  .search-row input{font-size:14px;padding:11px}
+  .search-row button{padding:10px 12px}
+  .checkout{left:12px;right:12px;bottom:10px}
+  .suggestions{left:12px;right:0}
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="sticky-top">
+<header>
+  <div class="brand"><span>🛒</span> Retail Billing System</div>
+  <div class="meta">
+    <div class="meta-card"><small>Outlet</small><strong>OUTLET 1</strong></div>
+    <div class="meta-card"><small>Order ID</small><strong id="orderId"></strong></div>
+    <div class="meta-card"><small>Cart No.</small><strong id="cartNo"></strong></div>
+    <div class="meta-card"><small>Date</small><strong id="date"></strong></div>
+    <div class="meta-card"><small>Time</small><strong id="time"></strong></div>
+  </div>
+</header>
+  <section class="search-section">
+    <div class="search-row">
+      <input id="search" type="search" placeholder="Search product by name, code, or category…" autocomplete="off" aria-label="Search products">
+      <button id="clearSearch" type="button">Clear</button>
+    </div>
+    <div class="suggestions" id="suggestions" role="listbox"></div>
+  </section>
+</div>
+<main>
+  <section class="panel">
+    <div class="panel-title">🛒 Billing / Cart</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>S.No.</th><th>Product Name</th><th>Category</th><th>MRP (₹)</th><th>Price (₹)</th><th>Discount (%)</th><th>GST (%)</th><th>Quantity</th><th>Amount (₹)</th></tr></thead>
+        <tbody id="cartBody"></tbody>
+      </table>
+    </div>
+    <div class="totals"><span>Amount:</span><strong id="grandTotal">₹ 0.00</strong></div>
+  </section>
+  <button class="checkout" id="checkoutBtn" disabled>✓ Checkout</button>
+</main>
+
+<script>
+// Demo database for testing only. In a real project, replace this array with
+// an API/database search request and return matching products as suggestions.
+const productDatabase = [
+  {id:101,code:"PEN-BLU-01",name:"Blue Ball Pen",category:"Stationery",mrp:20,gst:18},
+  {id:102,code:"PEN-BLK-01",name:"Black Ball Pen",category:"Stationery",mrp:20,gst:18},
+  {id:103,code:"PENCIL-HB-01",name:"HB Pencil",category:"Stationery",mrp:10,gst:12},
+  {id:104,code:"TIFFIN-SS-01",name:"Stainless Steel Tiffin",category:"Accessories",mrp:300,gst:12},
+  {id:105,code:"SCENERY-01",name:"Landscape Scenery",category:"Art & Craft",mrp:120,gst:5},
+  {id:106,code:"BOTTLE-750-01",name:"750ml Water Bottle",category:"Accessories",mrp:250,gst:18}
+];
+let cart=[];
+const $=id=>document.getElementById(id);
+const money=n=>"₹ "+Number(n).toFixed(2);
+const orderCode="ORD-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+Math.floor(100+Math.random()*900);
+$("orderId").textContent=orderCode;
+$("cartNo").textContent="CART-"+Math.floor(1000+Math.random()*9000);
+function updateClock(){
+ const now=new Date();
+ $("date").textContent=now.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+ $("time").textContent=now.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+updateClock();setInterval(updateClock,1000);
+
+function showSuggestions(){
+ const query=$("search").value.trim().toLowerCase();
+ const box=$("suggestions");
+ if(!query){box.classList.remove("show");box.innerHTML="";return;}
+ // Demo local search. Real implementation: fetch('/api/products?search='+encodeURIComponent(query))
+ const matches=productDatabase.filter(p=>
+   p.name.toLowerCase().includes(query)||p.category.toLowerCase().includes(query)||p.code.toLowerCase().includes(query)
+ );
+ box.innerHTML=matches.length?matches.map(p=>`
+   <div class="suggestion" role="option" tabindex="0" onclick="addProduct(${p.id})" onkeydown="if(event.key==='Enter')addProduct(${p.id})">
+     <div><div class="suggestion-name">${p.name}</div><div class="suggestion-info">${p.code} · ${p.category} · GST ${p.gst}%</div></div>
+     <div class="suggestion-price">${money(p.mrp)}</div>
+   </div>`).join(""):`<div class="empty">No matching products found</div>`;
+ box.classList.add("show");
+}
+function addProduct(id){
+ const product=productDatabase.find(p=>p.id===id);
+ const existing=cart.find(p=>p.id===id);
+ if(existing)existing.qty++;else cart.push({...product,sp:product.mrp,qty:1});
+ $("search").value="";$("suggestions").classList.remove("show");$("suggestions").innerHTML="";
+ renderCart();
+}
+function lineTotal(p){return p.sp*p.qty}
+function renderCart(){
+ $("cartBody").innerHTML=cart.length?cart.map((p,i)=>`
+ <tr><td>${i+1}</td><td><div class="product-cell"><span class="product-name">${p.name}</span><button class="remove" title="Remove product" aria-label="Remove ${p.name}" onclick="removeProduct(${p.id})">×</button></div></td><td>${p.category}</td>
+ <td>${money(p.mrp)}</td>
+ <td><input type="number" min="0.01" max="${(p.mrp-0.01).toFixed(2)}" step=".01" value="${p.sp.toFixed(2)}" aria-label="Price ${p.name}" onchange="changeSp(${p.id},this.value)"></td>
+ <td>${(((p.mrp-p.sp)/p.mrp)*100).toFixed(2)}%</td><td>${p.gst}%</td>
+ <td><div class="qty"><button onclick="changeQty(${p.id},-1)">−</button><input type="number" min="1" step="1" value="${p.qty}" aria-label="Quantity ${p.name}" onchange="setQty(${p.id},this.value)"><button onclick="changeQty(${p.id},1)">+</button></div></td>
+ <td><strong>${money(lineTotal(p))}</strong></td></tr>`).join("")
+ :`<tr><td colspan="9" class="empty">Cart is empty. Search for a product above to add it to the bill.</td></tr>`;
+ $("grandTotal").textContent=money(cart.reduce((sum,p)=>sum+lineTotal(p),0));
+ $("checkoutBtn").disabled=cart.length===0;
+}
+function changeSp(id,value){
+ const p=cart.find(x=>x.id===id);
+ let sp=Number(value);
+ if(!Number.isFinite(sp)||sp<=0){alert("Selling Price must be greater than ₹0.");sp=0.01;}
+ if(sp>=p.mrp){alert("Selling Price must be less than MRP. Discount cannot be 100% or more.");sp=Math.max(0.01,p.mrp-0.01);}
+ p.sp=Number(sp.toFixed(2));renderCart();
+}
+function setQty(id,value){const p=cart.find(x=>x.id===id);p.qty=Math.max(1,Math.floor(Number(value)||1));renderCart()}
+function changeQty(id,delta){const p=cart.find(x=>x.id===id);p.qty=Math.max(1,p.qty+delta);renderCart()}
+function removeProduct(id){cart=cart.filter(x=>x.id!==id);renderCart()}
+$("search").addEventListener("input",showSuggestions);
+$("clearSearch").addEventListener("click",()=>{$("search").value="";showSuggestions();$("search").focus()});
+$("checkoutBtn").addEventListener("click",()=>alert("Checkout clicked. Customer/payment workflow can be connected here later."));
+document.addEventListener("click",e=>{if(!e.target.closest(".search-section"))$("suggestions").classList.remove("show")});
+renderCart();
+</script>
+{% endblock%}

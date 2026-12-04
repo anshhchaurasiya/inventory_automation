@@ -14,6 +14,8 @@ from .order_history import (
     order_details,
 )
 
+from .billing_system import billing_page
+    
 __all__ = [
     "customer_details",
     "invoice_page",
@@ -26,4 +28,5 @@ __all__ = [
     "checkout",
     "order_history",
     "order_details",
+    "billing_page"
 ]
