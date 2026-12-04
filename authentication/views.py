@@ -4,6 +4,7 @@ from django.contrib.auth import authenticate, login as auth_login, logout
 from django.contrib.auth.decorators import login_required
 from authentication.models import CustomUser
 from django.shortcuts import render,redirect
+from django.contrib import messages
 
 
 
@@ -44,4 +45,6 @@ def login(request):
 @login_required()
 def logout_view(request):
     logout(request)
-    return HttpResponse("You have been logged out successfully")
+    messages.success(request, "You have been logged out successfully")
+    return redirect("login")  # or reverse("login") with no args/kwargs
+    
