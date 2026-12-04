@@ -14,7 +14,8 @@ class ProductSerializer(serializers.ModelSerializer):
             'supplier',
             'price',
             'gst',
-            'stock_quantity'
+            'stock_quantity',
+            'MRP'
         ]
 
         read_only_fields = ['id']
