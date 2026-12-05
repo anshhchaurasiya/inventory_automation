@@ -6,3 +6,4 @@ from sales.serializer.purchase_serializer import PurchaseSerializer
 from sales.serializer.update_cart_serializer import UpdateCartSerializer
 from sales.serializer.customer_details_serializer import CustomerDetailsSerializer
 from sales.serializer.checkout_serializer import CheckoutSerializer
+from sales.serializer.cart_search_serializer import SearchCartSerializer

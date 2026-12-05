@@ -22,5 +22,6 @@ urlpatterns = [
     path('invoice/', views.invoice_page, name='invoice'),
     path('orders/', views.order_history, name='order_history'),
     path('orders/<int:purchase_id>/', views.order_details, name='order_details'),
-    path('billing/', views.billing_page, name='billing-page')
+    path('billing/', views.billing_page, name='billing-page'),
+    path('billing/search/', views.search_product, name='billing-search-product'),
 ]
