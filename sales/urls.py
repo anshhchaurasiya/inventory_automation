@@ -22,6 +22,9 @@ urlpatterns = [
     path('invoice/', views.invoice_page, name='invoice'),
     path('orders/', views.order_history, name='order_history'),
     path('orders/<int:purchase_id>/', views.order_details, name='order_details'),
+
+    # BILLING SYSTEM
     path('billing/', views.billing_page, name='billing-page'),
     path('billing/search/', views.search_product, name='billing-search-product'),
+    path('billing/cart/add/', views.add_to_cart_for_billing, name='billing-add-to-cart'),
 ]

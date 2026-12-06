@@ -6,25 +6,15 @@
 {% block extra_css %}
 <style>
 :root {
-    --sidebar-width: 250px;
-    --topbar-height: 64px;
-    --navy: #172033;
-    --blue: #33445f;
     --light: #f4f6f9;
     --line: #e1e5eb;
-    --green: #168653;
-    --red: #c74654;
     --text: #202938;
-    --muted: #697586;
 }
 
 * { box-sizing: border-box; }
 
-html { scroll-padding-top: 12px; }
-
 body {
     margin: 0;
-    padding-top: 0;
     background: var(--light);
     color: var(--text);
     font: 14px/1.5 Arial, sans-serif;
@@ -35,7 +25,6 @@ body {
     position: sticky;
     top: 0;
     z-index: 30;
-    margin-left: 0;
     width: 100%;
     background: var(--light);
     box-shadow: 0 4px 16px #1720330b;
@@ -43,7 +32,6 @@ body {
 
 header {
     background: #fff;
-    color: var(--text);
     padding: 15px 28px;
     display: flex;
     align-items: center;
@@ -72,7 +60,6 @@ header {
 
 .meta-card {
     background: #f8fafc;
-    color: #172033;
     padding: 8px 12px;
     border: 1px solid #e5e9ef;
     border-radius: 8px;
@@ -89,7 +76,6 @@ header {
 
 .search-section {
     position: relative;
-    margin: 0;
     padding: 13px 28px;
     background: #fff;
     border-bottom: 1px solid var(--line);
@@ -136,6 +122,11 @@ button {
 
 button:hover { filter: brightness(.96); }
 
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
 .suggestions {
     position: absolute;
     top: calc(100% + 5px);
@@ -164,8 +155,7 @@ button:hover { filter: brightness(.96); }
 
 .suggestion:last-child { border-bottom: 0; }
 
-.suggestion:hover,
-.suggestion:focus {
+.suggestion:hover {
     background: #f5f7fa;
 }
 
@@ -186,7 +176,6 @@ button:hover { filter: brightness(.96); }
 
 main {
     padding: 24px 28px 112px;
-    margin-left: 0;
     width: 100%;
     min-width: 0;
 }
@@ -200,8 +189,6 @@ main {
 }
 
 .panel-title {
-    background: #fff;
-    color: #202938;
     padding: 16px 20px;
     font-size: 18px;
     font-weight: 700;
@@ -286,7 +273,6 @@ td input {
     background: #fff1f2;
     border-color: #f0c6cb;
     color: #bd3545;
-    filter: none;
 }
 
 .empty {
@@ -319,7 +305,6 @@ td input {
     right: 14px;
     bottom: 14px;
     width: auto;
-    margin: 0;
     background: #26344d;
     font-size: 16px;
     padding: 14px;
@@ -328,16 +313,10 @@ td input {
     box-shadow: 0 5px 20px #17203320;
 }
 
-.checkout:disabled {
-    opacity: .5;
-    cursor: not-allowed;
-}
-
 @media(max-width:1100px) {
     header { padding: 14px 20px; }
     .search-section { padding: 12px 20px; }
     main { padding-left: 20px; padding-right: 20px; }
-    .checkout { left: 14px; right: 14px; }
     .suggestions { left: 20px; right: 105px; }
     .meta-card { min-width: 100px; }
 }
@@ -358,11 +337,6 @@ td input {
 }
 
 @media(max-width:560px) {
-    .sticky-top, main {
-        margin-left: 0;
-        width: 100%;
-    }
-
     header { padding: 12px; }
     .search-section { padding: 10px 12px; }
     main { padding: 12px 12px 92px; }
@@ -375,16 +349,19 @@ td input {
 </style>
 {% endblock %}
 
+
 {% block content %}
 
 <div class="sticky-top">
 
     <header>
+
         <div class="brand">
             <span>🛒</span> Retail Billing System
         </div>
 
         <div class="meta">
+
             <div class="meta-card">
                 <small>Outlet</small>
                 <strong>OUTLET 1</strong>
@@ -409,8 +386,11 @@ td input {
                 <small>Time</small>
                 <strong id="time"></strong>
             </div>
+
         </div>
+
     </header>
+
 
     <section class="search-section">
 
@@ -422,7 +402,6 @@ td input {
                 placeholder="Search product by name, code, or category…"
                 autocomplete="off"
                 aria-label="Search products"
-                data-search-url="{% url 'billing-search-product' %}"
             >
 
             <button id="clearSearch" type="button">
@@ -440,6 +419,7 @@ td input {
     </section>
 
 </div>
+
 
 <main>
 
@@ -486,7 +466,27 @@ td input {
 
 </main>
 
+
+<!-- CSRF token for Django POST request -->
+<form id="csrfForm" hidden>
+    {% csrf_token %}
+</form>
+
+
 <script>
+
+// ======================================
+// DJANGO API URLS
+// ======================================
+
+const SEARCH_PRODUCT_URL = "{% url 'billing-search-product' %}";
+
+const ADD_TO_CART_URL = "{% url 'billing-add-to-cart' %}";
+
+
+// ======================================
+// GLOBAL VARIABLES
+// ======================================
 
 let cart = [];
 
@@ -501,7 +501,24 @@ const $ = id => document.getElementById(id);
 const money = n => "₹ " + Number(n).toFixed(2);
 
 
-// Generate order and cart numbers
+// ======================================
+// CSRF TOKEN
+// ======================================
+
+function getCSRFToken() {
+
+    const csrfInput = document.querySelector(
+        '#csrfForm [name="csrfmiddlewaretoken"]'
+    );
+
+    return csrfInput ? csrfInput.value : "";
+
+}
+
+
+// ======================================
+// ORDER AND CART NUMBERS
+// ======================================
 
 const orderCode = "ORD-" +
     new Date().toISOString().slice(0, 10).replaceAll("-", "") +
@@ -513,7 +530,9 @@ $("cartNo").textContent =
     "CART-" + Math.floor(1000 + Math.random() * 9000);
 
 
-// Date and time
+// ======================================
+// DATE AND TIME
+// ======================================
 
 function updateClock() {
 
@@ -569,19 +588,16 @@ async function showSuggestions() {
 
         try {
 
-            const url = $("search").dataset.searchUrl;
-
             const response = await fetch(
-                `${url}?search=${encodeURIComponent(query)}`
+                `${SEARCH_PRODUCT_URL}?search=${encodeURIComponent(query)}`
             );
 
             if (!response.ok) {
-                throw new Error("Product search failed");
+                throw new Error("Product search failed. Status: " + response.status);
             }
 
             const products = await response.json();
 
-            // Ignore old responses if the user has typed something newer.
             if (requestId !== currentSearchRequest) {
                 return;
             }
@@ -589,7 +605,9 @@ async function showSuggestions() {
             searchProducts = products;
 
             box.innerHTML = products.length
+
                 ? products.map(p => `
+
                     <div
                         class="suggestion"
                         role="option"
@@ -610,12 +628,13 @@ async function showSuggestions() {
                         </div>
 
                         <div class="suggestion-price">
-                            
                             ${money(p.MRP)}
                         </div>
 
                     </div>
+
                 `).join("")
+
                 : `<div class="empty">No matching products found</div>`;
 
             box.classList.add("show");
@@ -626,7 +645,7 @@ async function showSuggestions() {
                 return;
             }
 
-            console.error(error);
+            console.error("Product search error:", error);
 
             box.innerHTML =
                 `<div class="empty">Unable to search products</div>`;
@@ -641,10 +660,10 @@ async function showSuggestions() {
 
 
 // ======================================
-// ADD PRODUCT TO CART
+// ADD PRODUCT TO DATABASE CART
 // ======================================
 
-function addProduct(id) {
+async function addProduct(id) {
 
     const product = searchProducts.find(
         p => Number(p.id) === Number(id)
@@ -652,45 +671,125 @@ function addProduct(id) {
 
     if (!product) return;
 
-    const existing = cart.find(
-        p => Number(p.id) === Number(id)
-    );
+    try {
 
-    if (existing) {
+        console.log("Add to Cart URL:", ADD_TO_CART_URL);
 
-        existing.qty++;
+        const csrfToken = getCSRFToken();
 
-    } else {
+        if (!csrfToken) {
+            alert("CSRF token not found. Refresh the page and try again.");
+            return;
+        }
 
-        cart.push({
+        const response = await fetch(ADD_TO_CART_URL, {
 
-            ...product,
+            method: "POST",
 
-            mrp: Number(product.MRP),
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrfToken
+            },
 
-            gst: Number(product.gst),
-
-            sp: Number(product.MRP),
-
-            qty: 1
+            body: JSON.stringify({
+                product_id: Number(product.id),
+                quantity: 1
+            })
 
         });
 
+        // Read response as text first.
+        // This prevents JSON parsing errors if Django returns an HTML error page.
+
+        const responseText = await response.text();
+
+        console.log("Add to Cart HTTP Status:", response.status);
+
+        console.log("Add to Cart Response:", responseText);
+
+        let result;
+
+        try {
+
+            result = JSON.parse(responseText);
+
+        } catch (error) {
+
+            console.error("Backend did not return JSON:", responseText);
+
+            alert(
+                "Backend returned an invalid response. HTTP Status: " +
+                response.status +
+                ". Check the browser console."
+            );
+
+            return;
+        }
+
+        // Handle backend errors
+
+        if (!response.ok) {
+
+            let errorMessage =
+                result.message ||
+                JSON.stringify(result.errors || result);
+
+            alert(errorMessage);
+
+            return;
+        }
+
+        // Update local cart only after successful backend response
+
+        const existing = cart.find(
+            p => Number(p.id) === Number(id)
+        );
+
+        if (existing) {
+
+            existing.qty++;
+
+        } else {
+
+            cart.push({
+
+                ...product,
+
+                mrp: Number(product.MRP),
+
+                gst: Number(product.gst),
+
+                sp: Number(product.MRP),
+
+                qty: 1
+
+            });
+
+        }
+
+        // Clear search
+
+        searchProducts = [];
+
+        $("search").value = "";
+
+        $("suggestions").classList.remove("show");
+
+        $("suggestions").innerHTML = "";
+
+        clearTimeout(searchTimeout);
+
+        currentSearchRequest++;
+
+        renderCart();
+
+    } catch (error) {
+
+        console.error("Add to cart error:", error);
+
+        alert("Request failed: " + error.message);
+
     }
-
-    searchProducts = [];
-
-    $("search").value = "";
-
-    $("suggestions").classList.remove("show");
-
-    $("suggestions").innerHTML = "";
-
-    clearTimeout(searchTimeout);
-
-    currentSearchRequest++;
-
-    renderCart();
 
 }
 
@@ -796,11 +895,15 @@ function renderCart() {
         `).join("")
 
         : `
+
             <tr>
+
                 <td colspan="9" class="empty">
                     Cart is empty. Search for a product above to add it to the bill.
                 </td>
+
             </tr>
+
         `;
 
 
@@ -938,7 +1041,9 @@ document.addEventListener("click", e => {
 });
 
 
-// Initial cart rendering
+// ======================================
+// INITIAL CART RENDERING
+// ======================================
 
 renderCart();
 
