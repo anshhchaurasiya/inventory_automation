@@ -6,7 +6,7 @@ from inventory.models import Category
 
 
 
-class SearchCartSerializer(serializers.ModelSerializer):
+class BillSearchCartSerializer(serializers.ModelSerializer):
     category = serializers.StringRelatedField()
 
     class Meta:

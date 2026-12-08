@@ -102,7 +102,7 @@ def search_product(request):
 # =====================================================
 # ADD TO CART
 # =====================================================
-login_required
+@login_required
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def add_to_cart(request):
@@ -254,7 +254,15 @@ def get_cart(request):
             )
         )
     )['total'] or Decimal("0.00")
-
+    print(        {
+            "status": "success",
+            "message": "Cart retrieved successfully",
+            "data": {
+                "cart_id": cart.id,
+                "items": serializer.data,
+                "total_amount": total_amount
+            }
+        })
     return Response(
         {
             "status": "success",

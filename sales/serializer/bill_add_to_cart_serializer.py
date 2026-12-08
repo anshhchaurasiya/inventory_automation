@@ -4,7 +4,7 @@ from sales.models import CartItem
 from inventory.models import Product
 
 
-class AddToCartSerializer(serializers.Serializer):
+class BillAddToCartSerializer(serializers.Serializer):
 
     product_id = serializers.IntegerField()
     quantity = serializers.IntegerField(min_value=1)

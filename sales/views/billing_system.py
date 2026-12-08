@@ -1,13 +1,12 @@
 from django.http import JsonResponse
 from django.shortcuts import render
 
-from django.db.models import Q
+from django.db.models import Q, Sum, F, DecimalField, ExpressionWrapper
 from inventory.models import Product
-from sales.serializer.bill_cart_search_serializer import SearchCartSerializer
-from sales.serializer.bill_add_to_cart_serializer import AddToCartSerializer
+from sales.serializer import BillSearchCartSerializer
+from sales.serializer import BillAddToCartSerializer, BillCartItemSerializer, BillDiscountedPriceSerializer
 from sales.models import Cart, CartItem
 
-from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 from rest_framework.decorators import api_view, permission_classes
@@ -23,6 +22,8 @@ from rest_framework import status
 def billing_page(request):
     return render(request, 'sales/billing_system/billing.html')
 
+
+
 @api_view(['GET'])
 def search_product(request):
     search = request.GET.get('search', '').strip()
@@ -35,10 +36,7 @@ def search_product(request):
         Q(sku__icontains=search) |
         Q(category__name__icontains=search)
     )[:10]
-    for product in products:
-        print(product.name, product.sku, product.category.name, product.price, product.gst, product.MRP)
-    serializer = SearchCartSerializer(products, many=True)
-    print(serializer.data)
+    serializer = BillSearchCartSerializer(products, many=True)
     return Response(serializer.data)
 
 
@@ -50,8 +48,8 @@ def search_product(request):
 @permission_classes([IsAuthenticated])
 def add_to_cart_for_billing(request):
 
-    serializer = AddToCartSerializer(data=request.data)
-
+    serializer = BillAddToCartSerializer(data=request.data)
+    print(request.data)
     if not serializer.is_valid():
         return Response(
             {
@@ -138,7 +136,8 @@ def add_to_cart_for_billing(request):
             cart_item = CartItem.objects.create(
                 cart=cart,
                 product=product,
-                quantity=quantity
+                quantity=quantity,
+                discounted_price=product.MRP
             )
 
     return Response(
@@ -149,4 +148,124 @@ def add_to_cart_for_billing(request):
             "cart_quantity": cart_item.quantity
         },
         status=status.HTTP_200_OK
+    )
+
+
+# =====================================================
+# GET CART
+# =====================================================
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def bill_get_cart(request):
+
+    cart = Cart.objects.filter(
+        user=request.user
+    ).first()
+
+    if not cart:
+        return Response(
+            {
+                "status": "success",
+                "message": "Cart is empty",
+                "data": {
+                    "items": [],
+                    "total_amount": Decimal("0.00")
+                }
+            },
+            status=status.HTTP_200_OK
+        )
+
+    cart_items = cart.items.select_related(
+        'product', 'product__category'
+    ).all()
+
+    serializer = BillCartItemSerializer(
+        cart_items,
+        many=True
+    )
+
+    total_amount = cart_items.aggregate(
+        total=Sum(
+            ExpressionWrapper(
+                F('quantity') * F('discounted_price'),
+                output_field=DecimalField(
+                    max_digits=20,
+                    decimal_places=2
+                )
+            )
+        )
+    )['total'] or Decimal("0.00")
+    print(        {
+            "status": "success",
+            "message": "Cart retrieved successfully",
+            "data": {
+                "cart_id": cart.id,
+                "items": serializer.data,
+                "total_amount": total_amount
+            }
+        })
+    return Response(
+        {
+            "status": "success",
+            "message": "Cart retrieved successfully",
+            "data": {
+                "cart_id": cart.id,
+                "items": serializer.data,
+                "total_amount": total_amount
+            }
+        },
+        status=status.HTTP_200_OK
+    )
+
+
+
+# =====================================================
+# DISCOUNTED PRICE
+# =====================================================
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def discounted_price(request):
+    cart_item_id = request.data.get('cart_item_id')
+
+    if not cart_item_id:
+        return Response(
+            {'error': 'cart_item_id is required'},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    try:
+        cart_item = CartItem.objects.select_related('product').get(
+            id=cart_item_id,
+            cart__user=request.user
+        )
+    except (CartItem.DoesNotExist, ValueError, TypeError):
+        return Response(
+            {'error': 'Cart item not found'},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    serializer = BillDiscountedPriceSerializer(
+        data=request.data,
+        context={'cart_item': cart_item}
+    )
+
+    if serializer.is_valid():
+        updated_price = serializer.validated_data['discounted_price']
+        cart_item.discounted_price = updated_price
+        cart_item.save(update_fields=['discounted_price'])
+
+        return Response({
+            'message': 'Selling price updated successfully',
+            'cart_item_id': cart_item.id,
+            'product_name': cart_item.product.name,
+            'original_price': str(cart_item.product.MRP),
+            'discounted_price': str(updated_price),
+            'quantity': cart_item.quantity
+        })
+
+    return Response(
+        serializer.errors,
+        status=status.HTTP_400_BAD_REQUEST
     )
