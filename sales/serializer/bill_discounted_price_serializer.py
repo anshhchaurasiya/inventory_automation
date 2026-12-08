@@ -11,7 +11,7 @@ class BillDiscountedPriceSerializer(serializers.Serializer):
 
     def validate_discounted_price(self, value):
         cart_item = self.context['cart_item']
-        original_price = cart_item.product.price
+        original_price = cart_item.product.MRP
 
         if value > original_price:
             raise serializers.ValidationError(
