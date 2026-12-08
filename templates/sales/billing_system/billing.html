@@ -1,476 +1,770 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Retail Billing & Cart{% endblock %}
 
 {% block extra_css %}
 <style>
-:root {
-    --light: #f4f6f9;
-    --line: #e1e5eb;
-    --text: #202938;
-}
-
-* { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    background: var(--light);
-    color: var(--text);
-    font: 14px/1.5 Arial, sans-serif;
-    overflow-x: hidden;
-}
-
-.sticky-top {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    width: 100%;
-    background: var(--light);
-    box-shadow: 0 4px 16px #1720330b;
-}
-
-header {
-    background: #fff;
-    padding: 15px 28px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-    flex-wrap: wrap;
-    border-bottom: 1px solid var(--line);
-}
-
-.brand {
-    font-size: 22px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: #172033;
-}
-
-.brand span { font-size: 26px; }
-
-.meta {
-    display: flex;
-    gap: 9px;
-    flex-wrap: wrap;
-}
-
-.meta-card {
-    background: #f8fafc;
-    padding: 8px 12px;
-    border: 1px solid #e5e9ef;
-    border-radius: 8px;
-    min-width: 112px;
-}
-
-.meta-card small {
-    display: block;
-    color: #697586;
-    font-size: 11px;
-}
-
-.meta-card strong { font-size: 13px; }
-
-.search-section {
-    position: relative;
-    padding: 13px 28px;
-    background: #fff;
-    border-bottom: 1px solid var(--line);
-}
-
-.search-row {
-    display: flex;
-    gap: 10px;
-}
-
-.search-row input {
-    flex: 1;
-    min-width: 0;
-    font-size: 15px;
-    padding: 12px 14px;
-}
-
-input {
-    font: inherit;
-    border: 1px solid #cbd2dc;
-    border-radius: 8px;
-    padding: 10px;
-    background: #fff;
-    color: var(--text);
-    width: 100%;
-    outline: none;
-}
-
-input:focus {
-    border-color: #64748b;
-    box-shadow: 0 0 0 3px #64748b18;
-}
-
-button {
-    border: 0;
-    border-radius: 8px;
-    padding: 11px 17px;
-    background: #26344d;
-    color: #fff;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-button:hover { filter: brightness(.96); }
-
-button:disabled {
-    opacity: .5;
-    cursor: not-allowed;
-}
-
-.suggestions {
-    position: absolute;
-    top: calc(100% + 5px);
-    left: 28px;
-    right: 113px;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    box-shadow: 0 8px 25px #17203320;
-    z-index: 50;
-    max-height: 300px;
-    overflow-y: auto;
-    display: none;
-}
-
-.suggestions.show { display: block; }
-
-.suggestion {
-    display: flex;
-    justify-content: space-between;
-    gap: 15px;
-    padding: 12px 16px;
-    border-bottom: 1px solid #edf0f4;
-    cursor: pointer;
-}
-
-.suggestion:last-child { border-bottom: 0; }
-
-.suggestion:hover {
-    background: #f5f7fa;
-}
-
-.suggestion-name { font-weight: 700; }
-
-.suggestion-info {
-    font-size: 12px;
-    color: #687386;
-    margin-top: 3px;
-}
-
-.suggestion-price {
-    white-space: nowrap;
-    font-weight: 700;
-    color: #172033;
-    align-self: center;
-}
-
-main {
-    padding: 24px 28px 112px;
-    width: 100%;
-    min-width: 0;
-}
-
-.panel {
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 2px 8px #17203308;
-}
-
-.panel-title {
-    padding: 16px 20px;
-    font-size: 18px;
-    font-weight: 700;
-    border-bottom: 1px solid var(--line);
-}
-
-.table-wrap { overflow-x: auto; }
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-th, td {
-    padding: 12px 10px;
-    border: 1px solid #e6eaf0;
-    text-align: left;
-    vertical-align: middle;
-}
-
-th {
-    background: #f6f7f9;
-    color: #4b5565;
-    font-size: 12px;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-td input {
-    min-width: 75px;
-    padding: 8px;
-}
-
-.qty {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.qty button {
-    padding: 6px 10px;
-    background: #eef1f5;
-    color: #26344d;
-}
-
-.qty input {
-    width: 62px;
-    min-width: 62px;
-    text-align: center;
-}
-
-.product-cell {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 9px;
-    min-width: 150px;
-}
-
-.product-name {
-    font-weight: 600;
-    color: #273449;
-}
-
-.remove {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: 1px solid #e6e8ed;
-    border-radius: 7px;
-    background: #fff;
-    color: #7b8492;
-    font-size: 17px;
-    line-height: 1;
-}
-
-.remove:hover {
-    background: #fff1f2;
-    border-color: #f0c6cb;
-    color: #bd3545;
-}
-
-.empty {
-    padding: 28px;
-    text-align: center;
-    color: #737b8d;
-}
-
-.totals {
-    background: #f7f8fa;
-    padding: 17px 22px;
-    display: flex;
-    justify-content: flex-end;
-    gap: 22px;
-    align-items: center;
-    font-size: 15px;
-    font-weight: 700;
-    border-top: 1px solid var(--line);
-}
-
-.totals strong {
-    color: #172033;
-    font-size: 24px;
-    font-variant-numeric: tabular-nums;
-}
-
-.checkout {
-    position: fixed;
-    left: 14px;
-    right: 14px;
-    bottom: 14px;
-    width: auto;
-    background: #26344d;
-    font-size: 16px;
-    padding: 14px;
-    border-radius: 9px;
-    z-index: 40;
-    box-shadow: 0 5px 20px #17203320;
-}
-
-@media(max-width:1100px) {
-    header { padding: 14px 20px; }
-    .search-section { padding: 12px 20px; }
-    main { padding-left: 20px; padding-right: 20px; }
-    .suggestions { left: 20px; right: 105px; }
-    .meta-card { min-width: 100px; }
-}
-
-@media(max-width:768px) {
-    header {
-        align-items: flex-start;
-        padding: 13px 14px;
+    :root {
+        --light: #f4f6f9;
+        --line: #e1e5eb;
+        --text: #202938;
     }
 
-    .brand { font-size: 19px; }
-    .meta-card { flex: 1; min-width: 90px; }
-    .search-section { padding: 10px 14px; }
-    main { padding: 16px 14px 100px; }
-    table { min-width: 850px; }
-    .suggestions { left: 14px; right: 0; }
-    .checkout { left: 12px; right: 12px; bottom: 10px; }
-}
+    * {
+        box-sizing: border-box;
+    }
 
-@media(max-width:560px) {
-    header { padding: 12px; }
-    .search-section { padding: 10px 12px; }
-    main { padding: 12px 12px 92px; }
-    .search-row { gap: 7px; }
-    .search-row input { font-size: 14px; padding: 11px; }
-    .search-row button { padding: 10px 12px; }
-    .checkout { left: 12px; right: 12px; bottom: 10px; }
-    .suggestions { left: 12px; right: 0; }
-}
+    body {
+        margin: 0;
+        background: var(--light);
+        color: var(--text);
+        font: 14px/1.5 Arial, sans-serif;
+        overflow-x: hidden;
+    }
+
+    .sticky-top {
+        position: sticky;
+        top: 0;
+        flex-shrink: 0;
+        z-index: 30;
+        width: 100%;
+        background: var(--light);
+        box-shadow: 0 4px 16px #1720330b;
+    }
+
+    header {
+        background: #fff;
+        padding: 15px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+        font-size: 22px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #172033;
+    }
+
+    .brand span {
+        font-size: 26px;
+    }
+
+    .meta {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .meta-card {
+        background: #f8fafc;
+        padding: 8px 12px;
+        border: 1px solid #e5e9ef;
+        border-radius: 8px;
+        min-width: 112px;
+    }
+
+    .meta-card small {
+        display: block;
+        color: #697586;
+        font-size: 11px;
+    }
+
+    .meta-card strong {
+        font-size: 13px;
+    }
+
+    .search-section {
+        position: relative;
+        padding: 13px 28px;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .search-row {
+        display: flex;
+        gap: 10px;
+    }
+
+    .search-row input {
+        flex: 1;
+        min-width: 0;
+        font-size: 15px;
+        padding: 12px 14px;
+    }
+
+    input {
+        font: inherit;
+        border: 1px solid #cbd2dc;
+        border-radius: 8px;
+        padding: 10px;
+        background: #fff;
+        color: var(--text);
+        width: 100%;
+        outline: none;
+    }
+
+    input:focus {
+        border-color: #64748b;
+        box-shadow: 0 0 0 3px #64748b18;
+    }
+
+    button {
+        border: 0;
+        border-radius: 8px;
+        padding: 11px 17px;
+        background: #26344d;
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    button:hover {
+        filter: brightness(.96);
+    }
+
+    button:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    .suggestions {
+        position: absolute;
+        top: calc(100% + 5px);
+        left: 28px;
+        right: 113px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        box-shadow: 0 8px 25px #17203320;
+        z-index: 50;
+        max-height: 300px;
+        overflow-y: auto;
+        display: none;
+    }
+
+    .suggestions.show {
+        display: block;
+    }
+
+    .suggestion {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 12px 16px;
+        border-bottom: 1px solid #edf0f4;
+        cursor: pointer;
+    }
+
+    .suggestion:last-child {
+        border-bottom: 0;
+    }
+
+    .suggestion:hover {
+        background: #f5f7fa;
+    }
+
+    .suggestion-name {
+        font-weight: 700;
+    }
+
+    .suggestion-info {
+        font-size: 12px;
+        color: #687386;
+        margin-top: 3px;
+    }
+
+    .suggestion-price {
+        white-space: nowrap;
+        font-weight: 700;
+        color: #172033;
+        align-self: center;
+    }
+
+    .billing-workspace {
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - 60px);
+        min-height: 0;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    main {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        padding: 20px 28px 20px;
+        width: 100%;
+        overflow: hidden;
+    }
+
+    .panel {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px #17203308;
+    }
+
+    .panel-title {
+        flex-shrink: 0;
+        padding: 16px 20px;
+        font-size: 18px;
+        font-weight: 700;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .table-wrap {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th,
+    td {
+        padding: 12px 10px;
+        border: 1px solid #e6eaf0;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    th {
+        background: #f6f7f9;
+        color: #4b5565;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    td input {
+        min-width: 75px;
+        padding: 8px;
+    }
+
+    .qty {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .qty button {
+        padding: 6px 10px;
+        background: #eef1f5;
+        color: #26344d;
+    }
+
+    .qty input {
+        width: 62px;
+        min-width: 62px;
+        text-align: center;
+    }
+
+    .product-cell {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 9px;
+        min-width: 150px;
+    }
+
+    .product-name {
+        font-weight: 600;
+        color: #273449;
+    }
+
+    .remove {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border: 1px solid #e6e8ed;
+        border-radius: 7px;
+        background: #fff;
+        color: #7b8492;
+        font-size: 17px;
+        line-height: 1;
+    }
+
+    .remove:hover {
+        background: #fff1f2;
+        border-color: #f0c6cb;
+        color: #bd3545;
+    }
+
+    .empty {
+        padding: 28px;
+        text-align: center;
+        color: #737b8d;
+    }
+
+    .totals {
+        flex-shrink: 0;
+        background: #f7f8fa;
+        padding: 17px 22px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 22px;
+        align-items: center;
+        font-size: 15px;
+        font-weight: 700;
+        border-top: 1px solid var(--line);
+    }
+
+    .totals strong {
+        color: #172033;
+        font-size: 24px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .checkout {
+        flex-shrink: 0;
+        position: relative;
+        width: 100%;
+        margin-top: 4px;
+        margin-bottom: 12px;
+        background: #26344d;
+        font-size: 16px;
+        padding: 14px;
+        border-radius: 9px;
+        z-index: 1;
+        box-shadow: 0 5px 20px #17203320;
+    }
+
+    @media(max-width:1100px) {
+        header {
+            padding: 14px 20px;
+        }
+
+        .search-section {
+            padding: 12px 20px;
+        }
+
+        main {
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        .suggestions {
+            left: 20px;
+            right: 105px;
+        }
+
+        .meta-card {
+            min-width: 100px;
+        }
+    }
+
+    @media(max-width:768px) {
+        .sticky-top {
+            left: 0;
+        }
+
+        .billing-workspace {
+            height: calc(100vh - 60px);
+        }
+
+        main {
+            padding: 14px;
+        }
+
+        table {
+            min-width: 850px;
+        }
+
+        .checkout {
+            width: 100%;
+            margin-top: 4px;
+        }
+
+        header {
+            align-items: flex-start;
+            padding: 13px 14px;
+        }
+
+        .brand {
+            font-size: 19px;
+        }
+
+        .meta-card {
+            flex: 1;
+            min-width: 90px;
+        }
+
+        .search-section {
+            padding: 10px 14px;
+        }
+
+
+        .suggestions {
+            left: 14px;
+            right: 0;
+        }
+
+
+    }
+
+    @media(max-width:560px) {
+        header {
+            padding: 12px;
+        }
+
+        .search-section {
+            padding: 10px 12px;
+        }
+
+        main {
+            padding: 12px 12px 92px;
+        }
+
+        .search-row {
+            gap: 7px;
+        }
+
+        @media(max-width:768px) {
+            header {
+                align-items: flex-start;
+                padding: 13px 14px;
+            }
+
+            .brand {
+                font-size: 19px;
+            }
+
+            .meta-card {
+                flex: 1;
+                min-width: 90px;
+            }
+
+            .search-section {
+                padding: 10px 14px;
+            }
+
+            main {
+                padding: 16px 14px 24px;
+            }
+
+            table {
+                min-width: 850px;
+            }
+
+            .suggestions {
+                left: 14px;
+                right: 0;
+            }
+
+            .checkout {
+                width: 100%;
+                margin-top: 14px;
+            }
+        }
+    }
+
+    @media(max-width:560px) {
+        header {
+            padding: 12px;
+        }
+
+        .search-section {
+            padding: 10px 12px;
+        }
+
+        main {
+            padding: 12px 12px 20px;
+        }
+
+        .search-row {
+            gap: 7px;
+        }
+
+        .search-row input {
+            font-size: 14px;
+            padding: 11px;
+        }
+
+        .search-row button {
+            padding: 10px 12px;
+        }
+
+        .checkout {
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .suggestions {
+            left: 12px;
+            right: 0;
+        }
+    }
+
+
+    /* Billing layout: keep the page shell still and scroll only cart rows */
+    html,
+    body {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .billing-workspace {
+        height: calc(100vh - 90px);
+        height: calc(100dvh - 90px);
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    .sticky-top {
+        position: relative;
+        top: auto;
+        flex: 0 0 auto;
+        width: 100%;
+    }
+
+    header,
+    .search-section {
+        flex-shrink: 0;
+    }
+
+    main {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 8px 24px 10px;
+    }
+
+    .panel {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .panel-title {
+        flex: 0 0 auto;
+    }
+
+    .table-wrap {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    thead th {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: #f6f7f9;
+    }
+
+    .totals {
+        flex: 0 0 auto;
+    }
+
+    .checkout {
+        flex: 0 0 auto;
+        position: static;
+        width: 100%;
+        margin: 4px 0 0;
+    }
+
+    @media (max-width: 1100px) {
+        main {
+            padding: 14px 18px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .billing-workspace {
+            height: calc(100vh - 90px);
+            height: calc(100dvh - 90px);
+        }
+
+        main {
+            padding: 8px 12px 8px;
+        }
+
+        table {
+            min-width: 850px;
+        }
+
+        .checkout {
+            width: 100%;
+            margin-top: 4px;
+        }
+    }
+
+    @media (max-width: 560px) {
+        main {
+            padding: 8px 10px 8px;
+        }
+
+        .search-row {
+            gap: 7px;
+        }
+
+        .search-row input {
+            font-size: 14px;
+            padding: 11px;
+        }
+
+        .search-row button {
+            padding: 10px 12px;
+        }
+
+        .checkout {
+            margin-top: 4px;
+        }
+    }
 </style>
 {% endblock %}
 
 
 {% block content %}
+<div class="billing-workspace">
 
-<div class="sticky-top">
+    <div class="sticky-top">
 
-    <header>
+        <header>
 
-        <div class="brand">
-            <span>🛒</span> Retail Billing System
-        </div>
-
-        <div class="meta">
-
-            <div class="meta-card">
-                <small>User</small>
-                <strong>{{request.user.first_name }} {{request.user.last_name }}</strong>
+            <div class="brand">
+                <span>🛒</span> Retail Billing System
             </div>
 
-            <div class="meta-card">
-                <small>Outlet</small>
-                <strong>OUTLET 1</strong>
+            <div class="meta">
+
+                <div class="meta-card">
+                    <small>User</small>
+                    <strong>{{request.user.first_name }} {{request.user.last_name }}</strong>
+                </div>
+
+                <div class="meta-card">
+                    <small>Outlet</small>
+                    <strong>OUTLET 1</strong>
+                </div>
+
+                <div class="meta-card">
+                    <small>Order ID</small>
+                    <strong id="orderId"></strong>
+                </div>
+
+                <div class="meta-card">
+                    <small>Cart ID</small>
+                    <strong id="cartNo"></strong>
+                </div>
+
+                <div class="meta-card">
+                    <small>Date</small>
+                    <strong id="date"></strong>
+                </div>
+
+                <div class="meta-card">
+                    <small>Time</small>
+                    <strong id="time"></strong>
+                </div>
+
             </div>
 
-            <div class="meta-card">
-                <small>Order ID</small>
-                <strong id="orderId"></strong>
+        </header>
+
+
+        <section class="search-section">
+
+            <div class="search-row">
+
+                <input id="search" type="search" placeholder="Search product by name, code, or category…"
+                    autocomplete="off" aria-label="Search products">
+
+                <button id="clearSearch" type="button">
+                    Clear
+                </button>
+
             </div>
 
-            <div class="meta-card">
-                <small>Cart ID</small>
-                <strong id="cartNo"></strong>
+            <div class="suggestions" id="suggestions" role="listbox">
             </div>
 
-            <div class="meta-card">
-                <small>Date</small>
-                <strong id="date"></strong>
+        </section>
+
+    </div>
+
+
+    <main>
+
+        <section class="panel">
+
+            <div class="panel-title">
+                🛒 Billing / Cart
             </div>
 
-            <div class="meta-card">
-                <small>Time</small>
-                <strong id="time"></strong>
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>S.No.</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>MRP (₹)</th>
+                            <th>Discount (%)</th>
+                            <th>Price (₹)</th>
+                            <th>GST (%)</th>
+                            <th>Quantity</th>
+                            <th>Amount (₹)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="cartBody"></tbody>
+
+                </table>
+
             </div>
 
-        </div>
+            <div class="totals">
+                <span>Amount:</span>
+                <strong id="grandTotal">₹ 0.00</strong>
+            </div>
 
-    </header>
+        </section>
 
+        <button class="checkout" id="checkoutBtn" disabled>
+            ✓ Checkout
+        </button>
 
-    <section class="search-section">
-
-        <div class="search-row">
-
-            <input
-                id="search"
-                type="search"
-                placeholder="Search product by name, code, or category…"
-                autocomplete="off"
-                aria-label="Search products"
-            >
-
-            <button id="clearSearch" type="button">
-                Clear
-            </button>
-
-        </div>
-
-        <div
-            class="suggestions"
-            id="suggestions"
-            role="listbox">
-        </div>
-
-    </section>
-
+    </main>
 </div>
-
-
-<main>
-
-    <section class="panel">
-
-        <div class="panel-title">
-            🛒 Billing / Cart
-        </div>
-
-        <div class="table-wrap">
-
-            <table>
-
-                <thead>
-                    <tr>
-                        <th>S.No.</th>
-                        <th>Product Name</th>
-                        <th>Category</th>
-                        <th>MRP (₹)</th>
-                        <th>Price (₹)</th>
-                        <th>Discount (%)</th>
-                        <th>GST (%)</th>
-                        <th>Quantity</th>
-                        <th>Amount (₹)</th>
-                    </tr>
-                </thead>
-
-                <tbody id="cartBody"></tbody>
-
-            </table>
-
-        </div>
-
-        <div class="totals">
-            <span>Amount:</span>
-            <strong id="grandTotal">₹ 0.00</strong>
-        </div>
-
-    </section>
-
-    <button class="checkout" id="checkoutBtn" disabled>
-        ✓ Checkout
-    </button>
-
-</main>
-
 
 <!-- CSRF token for Django POST request -->
 <form id="csrfForm" hidden>
@@ -480,156 +774,172 @@ td input {
 
 <script>
 
-// ======================================
-// DJANGO API URLS
-// ======================================
+    // ======================================
+    // DJANGO API URLS
+    // ======================================
 
-const SEARCH_PRODUCT_URL = "{% url 'billing-search-product' %}";
-const ADD_TO_CART_URL = "{% url 'billing-add-to-cart' %}";
-const GET_CART_URL = "{% url 'billing-get-cart' %}";
-const DISCOUNTED_PRICE_URL = "{% url 'discounted-price' %}";
+    const SEARCH_PRODUCT_URL = "{% url 'billing-search-product' %}";
+    const ADD_TO_CART_URL = "{% url 'billing-add-to-cart' %}";
+    const UPDATE_CART_QUANTITY_URL = "{% url 'billing-update-cart-quantity' %}";
+    const GET_CART_URL = "{% url 'billing-get-cart' %}";
+    const DISCOUNTED_PRICE_URL = "{% url 'discounted-price' %}";
+    const DELETE_CART_ITEM_URL = "{% url 'billing-delete-cart-item' %}";
 
-// ======================================
-// FRONTEND STATE
-// ======================================
+    // ======================================
+    // FRONTEND STATE
+    // ======================================
 
-let cart = [];
-let searchProducts = [];
-let searchTimeout = null;
-let currentSearchRequest = 0;
+    let cart = [];
+    let searchProducts = [];
+    let searchTimeout = null;
+    let currentSearchRequest = 0;
 
-const $ = id => document.getElementById(id);
-const money = n => "₹ " + Number(n || 0).toFixed(2);
+    const $ = id => document.getElementById(id);
+    const money = n => "₹ " + Number(n || 0).toFixed(2);
 
-// ======================================
-// CSRF TOKEN
-// ======================================
+    // ======================================
+    // CSRF TOKEN
+    // ======================================
 
-function getCSRFToken() {
-    const csrfInput = document.querySelector(
-        '#csrfForm [name="csrfmiddlewaretoken"]'
-    );
-    return csrfInput ? csrfInput.value : "";
-}
-
-// ======================================
-// ORDER ID / DATE / TIME
-// ======================================
-
-const orderCode = "ORD-" +
-    new Date().toISOString().slice(0, 10).replaceAll("-", "") +
-    "-" + Math.floor(100 + Math.random() * 900);
-
-$("orderId").textContent = orderCode;
-
-function updateClock() {
-    const now = new Date();
-
-    $("date").textContent = now.toLocaleDateString("en-IN", {
-        day: "2-digit", month: "short", year: "numeric"
-    });
-
-    $("time").textContent = now.toLocaleTimeString("en-IN", {
-        hour: "2-digit", minute: "2-digit", second: "2-digit"
-    });
-}
-
-updateClock();
-setInterval(updateClock, 1000);
-
-// ======================================
-// GET CART DATA FROM DJANGO BACKEND
-// ======================================
-
-async function getCart() {
-    try {
-        const response = await fetch(GET_CART_URL);
-
-        if (!response.ok) {
-            throw new Error("Unable to fetch cart. Status: " + response.status);
+    function formatApiError(result) {
+        const source = result?.errors || result?.message || result?.detail || result;
+        if (typeof source === "string") return source;
+        if (source && typeof source === "object") {
+            return Object.entries(source).map(([field, messages]) => {
+                const readableField = field.replaceAll("_", " ");
+                const text = Array.isArray(messages) ? messages.join(" ") :
+                    (typeof messages === "object" ? Object.values(messages).flat().join(" ") : String(messages));
+                return `${readableField}: ${text}`;
+            }).join("\n");
         }
-
-        const result = await response.json();
-        const data = result.data || {};
-
-        // Cart and item details come from the backend.
-        $("cartNo").textContent = data.cart_id ?? "—";
-
-        cart = (data.items || []).map(item => ({
-            ...item,
-            id: Number(item.product),
-            cart_item_id: Number(item.cart_item_id),
-            name: item.product_name,
-            mrp: Number(item.MRP),
-            sp: Number(item.discounted_price),
-            qty: Number(item.quantity),
-            amount: Number(item.Amount || 0),
-            gst: item.gst == null ? null : Number(item.gst)
-        }));
-
-        // GET Cart serializer does not currently include GST. Fetch it through
-        // the existing product-search API, which returns product-table fields.
-        await Promise.all(cart.map(async item => {
-            if (item.gst != null) return;
-            try {
-                const lookup = await fetch(
-                    `${SEARCH_PRODUCT_URL}?search=${encodeURIComponent(item.name)}`
-                );
-                if (!lookup.ok) return;
-                const products = await lookup.json();
-                const matched = products.find(p => Number(p.id) === item.id);
-                if (matched && matched.gst != null) item.gst = Number(matched.gst);
-            } catch (error) {
-                console.warn(`Could not fetch GST for ${item.name}:`, error);
-            }
-        }));
-
-        // The total is calculated in frontend by adding backend Amount values.
-        renderCart();
-    } catch (error) {
-        console.error("Get cart error:", error);
-        alert("Unable to load cart: " + error.message);
-    }
-}
-
-// ======================================
-// SEARCH PRODUCTS FROM DJANGO BACKEND
-// ======================================
-
-async function showSuggestions() {
-    const query = $("search").value.trim();
-    const box = $("suggestions");
-
-    clearTimeout(searchTimeout);
-
-    if (!query) {
-        currentSearchRequest++;
-        searchProducts = [];
-        box.classList.remove("show");
-        box.innerHTML = "";
-        return;
+        return String(source || "Something went wrong. Please try again.");
     }
 
-    searchTimeout = setTimeout(async () => {
-        const requestId = ++currentSearchRequest;
+    function getCSRFToken() {
+        const csrfInput = document.querySelector(
+            '#csrfForm [name="csrfmiddlewaretoken"]'
+        );
+        return csrfInput ? csrfInput.value : "";
+    }
 
+    // ======================================
+    // ORDER ID / DATE / TIME
+    // ======================================
+
+    const orderCode = "ORD-" +
+        new Date().toISOString().slice(0, 10).replaceAll("-", "") +
+        "-" + Math.floor(100 + Math.random() * 900);
+
+    $("orderId").textContent = orderCode;
+
+    function updateClock() {
+        const now = new Date();
+
+        $("date").textContent = now.toLocaleDateString("en-IN", {
+            day: "2-digit", month: "short", year: "numeric"
+        });
+
+        $("time").textContent = now.toLocaleTimeString("en-IN", {
+            hour: "2-digit", minute: "2-digit", second: "2-digit"
+        });
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // ======================================
+    // GET CART DATA FROM DJANGO BACKEND
+    // ======================================
+
+    async function getCart() {
         try {
-            const response = await fetch(
-                `${SEARCH_PRODUCT_URL}?search=${encodeURIComponent(query)}`
-            );
+            const response = await fetch(GET_CART_URL);
 
             if (!response.ok) {
-                throw new Error("Product search failed. Status: " + response.status);
+                throw new Error("Unable to fetch cart. Status: " + response.status);
             }
 
-            const products = await response.json();
+            const result = await response.json();
+            const data = result.data || {};
 
-            if (requestId !== currentSearchRequest) return;
+            // Cart and item details come from the backend.
+            $("cartNo").textContent = data.cart_id ?? "—";
 
-            searchProducts = products;
+            cart = (data.items || []).map(item => ({
+                ...item,
+                id: Number(item.product),
+                cart_item_id: Number(item.cart_item_id),
+                name: item.product_name,
+                mrp: Number(item.MRP),
+                sp: Number(item.discounted_price),
+                qty: Number(item.quantity),
+                amount: Number(item.Amount || 0),
+                gst: item.gst == null ? null : Number(item.gst)
+            }));
 
-            box.innerHTML = products.length
-                ? products.map(p => `
+            // GET Cart serializer does not currently include GST. Fetch it through
+            // the existing product-search API, which returns product-table fields.
+            await Promise.all(cart.map(async item => {
+                if (item.gst != null) return;
+                try {
+                    const lookup = await fetch(
+                        `${SEARCH_PRODUCT_URL}?search=${encodeURIComponent(item.name)}`
+                    );
+                    if (!lookup.ok) return;
+                    const products = await lookup.json();
+                    const matched = products.find(p => Number(p.id) === item.id);
+                    if (matched && matched.gst != null) item.gst = Number(matched.gst);
+                } catch (error) {
+                    console.warn(`Could not fetch GST for ${item.name}:`, error);
+                }
+            }));
+
+            // The total is calculated in frontend by adding backend Amount values.
+            renderCart();
+        } catch (error) {
+            console.error("Get cart error:", error);
+            alert("Unable to load cart: " + error.message);
+        }
+    }
+
+    // ======================================
+    // SEARCH PRODUCTS FROM DJANGO BACKEND
+    // ======================================
+
+    async function showSuggestions() {
+        const query = $("search").value.trim();
+        const box = $("suggestions");
+
+        clearTimeout(searchTimeout);
+
+        if (!query) {
+            currentSearchRequest++;
+            searchProducts = [];
+            box.classList.remove("show");
+            box.innerHTML = "";
+            return;
+        }
+
+        searchTimeout = setTimeout(async () => {
+            const requestId = ++currentSearchRequest;
+
+            try {
+                const response = await fetch(
+                    `${SEARCH_PRODUCT_URL}?search=${encodeURIComponent(query)}`
+                );
+
+                if (!response.ok) {
+                    throw new Error("Product search failed. Status: " + response.status);
+                }
+
+                const products = await response.json();
+
+                if (requestId !== currentSearchRequest) return;
+
+                searchProducts = products;
+
+                box.innerHTML = products.length
+                    ? products.map(p => `
                     <div class="suggestion" role="option" tabindex="0"
                          onclick="addProduct(${Number(p.id)})"
                          onkeydown="if(event.key==='Enter')addProduct(${Number(p.id)})">
@@ -642,75 +952,75 @@ async function showSuggestions() {
                         <div class="suggestion-price">${money(p.MRP)}</div>
                     </div>
                 `).join("")
-                : `<div class="empty">No matching products found</div>`;
+                    : `<div class="empty">No matching products found</div>`;
 
-            box.classList.add("show");
-        } catch (error) {
-            if (requestId !== currentSearchRequest) return;
-            console.error("Product search error:", error);
-            box.innerHTML = `<div class="empty">Unable to search products</div>`;
-            box.classList.add("show");
-        }
-    }, 300);
-}
-
-// ======================================
-// ADD PRODUCT TO DATABASE CART
-// ======================================
-
-async function addProduct(id) {
-    const product = searchProducts.find(p => Number(p.id) === Number(id));
-    if (!product) return;
-
-    try {
-        const csrfToken = getCSRFToken();
-
-        if (!csrfToken) {
-            alert("CSRF token not found. Refresh the page and try again.");
-            return;
-        }
-
-        const response = await fetch(ADD_TO_CART_URL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRFToken": csrfToken
-            },
-            body: JSON.stringify({
-                product_id: Number(product.id),
-                quantity: 1
-            })
-        });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            alert(result.message || JSON.stringify(result.errors || result));
-            return;
-        }
-
-        // Refresh frontend cart from database after successful add.
-        await getCart();
-
-        searchProducts = [];
-        $("search").value = "";
-        $("suggestions").classList.remove("show");
-        $("suggestions").innerHTML = "";
-        clearTimeout(searchTimeout);
-        currentSearchRequest++;
-    } catch (error) {
-        console.error("Add to cart error:", error);
-        alert("Request failed: " + error.message);
+                box.classList.add("show");
+            } catch (error) {
+                if (requestId !== currentSearchRequest) return;
+                console.error("Product search error:", error);
+                box.innerHTML = `<div class="empty">Unable to search products</div>`;
+                box.classList.add("show");
+            }
+        }, 300);
     }
-}
 
-// ======================================
-// RENDER CART USING BACKEND DATA
-// ======================================
+    // ======================================
+    // ADD PRODUCT TO DATABASE CART
+    // ======================================
 
-function renderCart() {
-    $("cartBody").innerHTML = cart.length
-        ? cart.map((p, i) => `
+    async function addProduct(id) {
+        const product = searchProducts.find(p => Number(p.id) === Number(id));
+        if (!product) return;
+
+        try {
+            const csrfToken = getCSRFToken();
+
+            if (!csrfToken) {
+                alert("CSRF token not found. Refresh the page and try again.");
+                return;
+            }
+
+            const response = await fetch(ADD_TO_CART_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+                body: JSON.stringify({
+                    product_id: Number(product.id),
+                    quantity: 1
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                alert(formatApiError(result));
+                return;
+            }
+
+            // Refresh frontend cart from database after successful add.
+            await getCart();
+
+            searchProducts = [];
+            $("search").value = "";
+            $("suggestions").classList.remove("show");
+            $("suggestions").innerHTML = "";
+            clearTimeout(searchTimeout);
+            currentSearchRequest++;
+        } catch (error) {
+            console.error("Add to cart error:", error);
+            alert("Request failed: " + error.message);
+        }
+    }
+
+    // ======================================
+    // RENDER CART USING BACKEND DATA
+    // ======================================
+
+    function renderCart() {
+        $("cartBody").innerHTML = cart.length
+            ? cart.map((p, i) => `
             <tr>
                 <td>${i + 1}</td>
                 <td>
@@ -723,6 +1033,7 @@ function renderCart() {
                 </td>
                 <td>${p.category}</td>
                 <td>${money(p.mrp)}</td>
+                <td>${p.mrp > 0 ? (((p.mrp - p.sp) / p.mrp) * 100).toFixed(2) : "0.00"}%</td>
                 <td>
                     <input type="number" min="0.01"
                            max="${(p.mrp - 0.01).toFixed(2)}" step=".01"
@@ -730,7 +1041,6 @@ function renderCart() {
                            aria-label="Discounted Price ${p.name}"
                            onchange="changeSp(${p.cart_item_id}, this.value)">
                 </td>
-                <td>${p.mrp > 0 ? (((p.mrp - p.sp) / p.mrp) * 100).toFixed(2) : "0.00"}%</td>
                 <td>${p.gst == null ? '—' : p.gst + '%'}</td>
                 <td>
                     <div class="qty">
@@ -744,7 +1054,7 @@ function renderCart() {
                 <td><strong>${money(p.amount)}</strong></td>
             </tr>
         `).join("")
-        : `
+            : `
             <tr>
                 <td colspan="9" class="empty">
                     Cart is empty. Search for a product above to add it to the bill.
@@ -752,141 +1062,185 @@ function renderCart() {
             </tr>
         `;
 
-    // Frontend sums the Amount values returned by backend.
-    const total = cart.reduce((sum, p) => sum + Number(p.amount || 0), 0);
-    $("grandTotal").textContent = money(total);
-    $("checkoutBtn").disabled = cart.length === 0;
-}
-
-// ======================================
-// UPDATE DISCOUNTED PRICE THROUGH API
-// ======================================
-
-async function changeSp(cartItemId, value) {
-    const p = cart.find(x => Number(x.cart_item_id) === Number(cartItemId));
-    if (!p) return;
-
-    let price = Number(value);
-
-    if (!Number.isFinite(price) || price <= 0) {
-        alert("Discounted Price must be greater than ₹0.");
-        renderCart();
-        return;
+        // Frontend sums the Amount values returned by backend.
+        const total = cart.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+        $("grandTotal").textContent = money(total);
+        $("checkoutBtn").disabled = cart.length === 0;
     }
 
-    if (price >= p.mrp) {
-        alert("Discounted Price must be less than MRP. Discount cannot be 100% or more.");
-        renderCart();
-        return;
-    }
+    // ======================================
+    // UPDATE DISCOUNTED PRICE THROUGH API
+    // ======================================
 
-    try {
-        const response = await fetch(DISCOUNTED_PRICE_URL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRFToken": getCSRFToken()
-            },
-            body: JSON.stringify({
-                cart_item_id: Number(cartItemId),
-                discounted_price: Number(price.toFixed(2))
-            })
-        });
+    async function changeSp(cartItemId, value) {
+        const p = cart.find(x => Number(x.cart_item_id) === Number(cartItemId));
+        if (!p) return;
 
-        const result = await response.json();
+        let price = Number(value);
 
-        if (!response.ok) {
-            alert(result.message || JSON.stringify(result));
+        if (!Number.isFinite(price) || price <= 0) {
+            alert("Discounted Price must be greater than ₹0.");
+            renderCart();
+            return;
+        }
+
+        if (price >= p.mrp) {
+            alert("Discounted Price must be less than MRP. Discount cannot be 100% or more.");
+            renderCart();
+            return;
+        }
+
+        try {
+            const response = await fetch(DISCOUNTED_PRICE_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCSRFToken()
+                },
+                body: JSON.stringify({
+                    cart_item_id: Number(cartItemId),
+                    discounted_price: Number(price.toFixed(2))
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                alert(formatApiError(result));
+                await getCart();
+                return;
+            }
+
+            // Re-fetch so all displayed fields reflect backend/database values.
             await getCart();
+        } catch (error) {
+            console.error("Discounted price update error:", error);
+            alert("Unable to update discounted price: " + error.message);
+            await getCart();
+        }
+    }
+
+    // Quantity changes use the dedicated update-cart-quantity API.
+    async function updateQuantity(cartItemId, quantity) {
+        const item = cart.find(x => Number(x.cart_item_id) === Number(cartItemId));
+        if (!item) return;
+        const newQuantity = Math.max(1, Math.floor(Number(quantity) || 1));
+        try {
+            const response = await fetch(UPDATE_CART_QUANTITY_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCSRFToken()
+                },
+                body: JSON.stringify({
+                    cart_item_id: Number(cartItemId),
+                    quantity: newQuantity
+                })
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                alert(formatApiError(result));
+                await getCart();
+                return;
+            }
+            await getCart();
+        } catch (error) {
+            console.error("Cart quantity update error:", error);
+            alert("Unable to update quantity: " + error.message);
+            await getCart();
+        }
+    }
+
+    async function increaseQty(cartItemId) {
+        const item = cart.find(x => Number(x.cart_item_id) === Number(cartItemId));
+        if (item) await updateQuantity(cartItemId, item.qty + 1);
+    }
+
+    function setQty(cartItemId, value) {
+        updateQuantity(cartItemId, value);
+    }
+
+    function changeQty(cartItemId, delta) {
+        const item = cart.find(x => Number(x.cart_item_id) === Number(cartItemId));
+        if (item) updateQuantity(cartItemId, item.qty + delta);
+    }
+
+    // Delete a cart row through the existing Django billing delete API.
+    async function removeProduct(cartItemId) {
+        const item = cart.find(x => Number(x.cart_item_id) === Number(cartItemId));
+        if (!item) return;
+
+        if (!confirm(`Remove "${item.name}" from the bill?`)) return;
+
+        const csrfToken = getCSRFToken();
+        if (!csrfToken) {
+            alert("CSRF token not found. Refresh the page and try again.");
             return;
         }
 
-        // Re-fetch so all displayed fields reflect backend/database values.
-        await getCart();
-    } catch (error) {
-        console.error("Discounted price update error:", error);
-        alert("Unable to update discounted price: " + error.message);
-        await getCart();
-    }
-}
+        try {
+            const response = await fetch(DELETE_CART_ITEM_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+                body: JSON.stringify({
+                    cart_item_id: Number(cartItemId)
+                })
+            });
 
-// + uses the existing Add-to-Cart API, which increments quantity for
-// an already-added product in the database. No new backend API is needed.
-async function increaseQty(cartItemId) {
-    const item = cart.find(x => Number(x.cart_item_id) === Number(cartItemId));
-    if (!item) return;
+            const responseText = await response.text();
+            let result = {};
+            if (responseText) {
+                try {
+                    result = JSON.parse(responseText);
+                } catch {
+                    result = { message: responseText };
+                }
+            }
 
-    try {
-        const response = await fetch(ADD_TO_CART_URL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRFToken": getCSRFToken()
-            },
-            body: JSON.stringify({ product_id: item.id, quantity: 1 })
-        });
-        const result = await response.json();
-        if (!response.ok) {
-            alert(result.message || JSON.stringify(result.errors || result));
-            return;
+            if (!response.ok) {
+                alert(formatApiError(result));
+                return;
+            }
+
+            // Reload authoritative backend data and recalculate the bill total.
+            await getCart();
+        } catch (error) {
+            console.error("Remove cart item error:", error);
+            alert("Unable to remove this item: " + error.message);
         }
-        await getCart();
-    } catch (error) {
-        console.error("Quantity increment error:", error);
-        alert("Unable to increase quantity: " + error.message);
     }
-}
 
-// − and direct quantity entry remain frontend-only unless the existing
-// update-cart-item endpoint supports a suitable update request.
-function setQty(cartItemId, value) {
-    const p = cart.find(x => Number(x.cart_item_id) === Number(cartItemId));
-    if (!p) return;
-    p.qty = Math.max(1, Math.floor(Number(value) || 1));
-    renderCart();
-}
+    // ======================================
+    // EVENT LISTENERS
+    // ======================================
 
-function changeQty(cartItemId, delta) {
-    const p = cart.find(x => Number(x.cart_item_id) === Number(cartItemId));
-    if (!p) return;
-    p.qty = Math.max(1, p.qty + delta);
-    renderCart();
-}
+    $("search").addEventListener("input", showSuggestions);
 
-// Remove is currently frontend-only until connected to the remove API.
-function removeProduct(cartItemId) {
-    cart = cart.filter(x => Number(x.cart_item_id) !== Number(cartItemId));
-    renderCart();
-}
-
-// ======================================
-// EVENT LISTENERS
-// ======================================
-
-$("search").addEventListener("input", showSuggestions);
-
-$("clearSearch").addEventListener("click", () => {
-    clearTimeout(searchTimeout);
-    currentSearchRequest++;
-    searchProducts = [];
-    $("search").value = "";
-    $("suggestions").classList.remove("show");
-    $("suggestions").innerHTML = "";
-    $("search").focus();
-});
-
-$("checkoutBtn").addEventListener("click", () => {
-    alert("Checkout clicked. Customer/payment workflow can be connected here later.");
-});
-
-document.addEventListener("click", e => {
-    if (!e.target.closest(".search-section")) {
+    $("clearSearch").addEventListener("click", () => {
+        clearTimeout(searchTimeout);
+        currentSearchRequest++;
+        searchProducts = [];
+        $("search").value = "";
         $("suggestions").classList.remove("show");
-    }
-});
+        $("suggestions").innerHTML = "";
+        $("search").focus();
+    });
 
-// Load saved database cart when page opens.
-getCart();
+    $("checkoutBtn").addEventListener("click", () => {
+        alert("Checkout clicked. Customer/payment workflow can be connected here later.");
+    });
+
+    document.addEventListener("click", e => {
+        if (!e.target.closest(".search-section")) {
+            $("suggestions").classList.remove("show");
+        }
+    });
+
+    // Load saved database cart when page opens.
+    getCart();
 
 </script>
 
