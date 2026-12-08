@@ -4,7 +4,7 @@ from django.shortcuts import render
 from django.db.models import Q, Sum, F, DecimalField, ExpressionWrapper
 from inventory.models import Product
 from sales.serializer import BillSearchCartSerializer
-from sales.serializer import BillAddToCartSerializer, BillCartItemSerializer, BillDiscountedPriceSerializer
+from sales.serializer import BillAddToCartSerializer, BillCartItemSerializer, BillDiscountedPriceSerializer,BillUpdateCartSerializer
 from sales.models import Cart, CartItem
 
 from rest_framework.response import Response
@@ -268,4 +268,116 @@ def discounted_price(request):
     return Response(
         serializer.errors,
         status=status.HTTP_400_BAD_REQUEST
+    )
+
+
+
+# =====================================================
+# UPDATE CART ITEM QUANTITY
+# =====================================================
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def update_cart_item_quantity(request):
+
+    serializer = BillUpdateCartSerializer(data=request.data)
+
+    serializer.is_valid(raise_exception=True)
+
+    cart_item_id = serializer.validated_data['cart_item_id']
+    quantity = serializer.validated_data['quantity']
+
+    with transaction.atomic():
+
+        # Lock user's cart
+        cart = Cart.objects.select_for_update().filter(
+            user=request.user
+        ).first()
+
+        if not cart:
+            return Response(
+                {
+                    "status": "error",
+                    "message": "Cart not found"
+                },
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        # Find cart item
+        cart_item = CartItem.objects.filter(
+            id=cart_item_id,
+            cart=cart
+        ).first()
+
+        if not cart_item:
+            return Response(
+                {
+                    "status": "error",
+                    "message": "Cart item not found"
+                },
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        # Lock product row
+        product = Product.objects.select_for_update().filter(
+            id=cart_item.product_id
+        ).first()
+
+        if not product:
+            return Response(
+                {
+                    "status": "error",
+                    "message": "Product not found"
+                },
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        # Lock cart item row
+        cart_item = CartItem.objects.select_for_update().filter(
+            id=cart_item_id,
+            cart=cart
+        ).first()
+
+        if not cart_item:
+            return Response(
+                {
+                    "status": "error",
+                    "message": "Cart item not found"
+                },
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        # Check available stock
+        if quantity > product.stock_quantity:
+            return Response(
+                {
+                    "status": "error",
+                    "message": "Insufficient stock",
+                    "available_stock": product.stock_quantity,
+                    "requested_quantity": quantity,
+                    "current_cart_quantity": cart_item.quantity
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Update quantity
+        cart_item.quantity = quantity
+
+        cart_item.save(update_fields=['quantity'])
+
+        # Calculate updated amount
+        amount = cart_item.quantity * cart_item.discounted_price
+
+    return Response(
+        {
+            "status": "success",
+            "message": "Cart item quantity updated successfully",
+            "cart_item_id": cart_item.id,
+            "product_id": product.id,
+            "product_name": product.name,
+            "quantity": cart_item.quantity,
+            "discounted_price": str(cart_item.discounted_price),
+            "amount": str(amount)
+        },
+        status=status.HTTP_200_OK
     )

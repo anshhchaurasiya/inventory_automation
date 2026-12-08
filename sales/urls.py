@@ -29,4 +29,6 @@ urlpatterns = [
     path('billing/cart/add/', views.add_to_cart_for_billing, name='billing-add-to-cart'),
     path('discounted-price/', views.discounted_price, name='discounted-price'),
     path('billing/cart/', views.bill_get_cart, name='billing-get-cart'),
+    path('billing/update-cart-quantity/', views.update_cart_item_quantity, name='billing-update-cart-quantity'),
+
 ]
