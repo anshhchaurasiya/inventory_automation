@@ -373,7 +373,7 @@ td input {
             </div>
 
             <div class="meta-card">
-                <small>Cart No.</small>
+                <small>Cart ID</small>
                 <strong id="cartNo"></strong>
             </div>
 
@@ -480,44 +480,35 @@ td input {
 // ======================================
 
 const SEARCH_PRODUCT_URL = "{% url 'billing-search-product' %}";
-
 const ADD_TO_CART_URL = "{% url 'billing-add-to-cart' %}";
-
+const GET_CART_URL = "{% url 'billing-get-cart' %}";
+const DISCOUNTED_PRICE_URL = "{% url 'discounted-price' %}";
 
 // ======================================
-// GLOBAL VARIABLES
+// FRONTEND STATE
 // ======================================
 
 let cart = [];
-
 let searchProducts = [];
-
 let searchTimeout = null;
-
 let currentSearchRequest = 0;
 
 const $ = id => document.getElementById(id);
-
-const money = n => "₹ " + Number(n).toFixed(2);
-
+const money = n => "₹ " + Number(n || 0).toFixed(2);
 
 // ======================================
 // CSRF TOKEN
 // ======================================
 
 function getCSRFToken() {
-
     const csrfInput = document.querySelector(
         '#csrfForm [name="csrfmiddlewaretoken"]'
     );
-
     return csrfInput ? csrfInput.value : "";
-
 }
 
-
 // ======================================
-// ORDER AND CART NUMBERS
+// ORDER ID / DATE / TIME
 // ======================================
 
 const orderCode = "ORD-" +
@@ -526,68 +517,98 @@ const orderCode = "ORD-" +
 
 $("orderId").textContent = orderCode;
 
-$("cartNo").textContent =
-    "CART-" + Math.floor(1000 + Math.random() * 9000);
-
-
-// ======================================
-// DATE AND TIME
-// ======================================
-
 function updateClock() {
-
     const now = new Date();
 
     $("date").textContent = now.toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric"
+        day: "2-digit", month: "short", year: "numeric"
     });
 
     $("time").textContent = now.toLocaleTimeString("en-IN", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
     });
-
 }
 
 updateClock();
-
 setInterval(updateClock, 1000);
 
+// ======================================
+// GET CART DATA FROM DJANGO BACKEND
+// ======================================
+
+async function getCart() {
+    try {
+        const response = await fetch(GET_CART_URL);
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch cart. Status: " + response.status);
+        }
+
+        const result = await response.json();
+        const data = result.data || {};
+
+        // Cart and item details come from the backend.
+        $("cartNo").textContent = data.cart_id ?? "—";
+
+        cart = (data.items || []).map(item => ({
+            ...item,
+            id: Number(item.product),
+            cart_item_id: Number(item.cart_item_id),
+            name: item.product_name,
+            mrp: Number(item.MRP),
+            sp: Number(item.discounted_price),
+            qty: Number(item.quantity),
+            amount: Number(item.Amount || 0),
+            gst: item.gst == null ? null : Number(item.gst)
+        }));
+
+        // GET Cart serializer does not currently include GST. Fetch it through
+        // the existing product-search API, which returns product-table fields.
+        await Promise.all(cart.map(async item => {
+            if (item.gst != null) return;
+            try {
+                const lookup = await fetch(
+                    `${SEARCH_PRODUCT_URL}?search=${encodeURIComponent(item.name)}`
+                );
+                if (!lookup.ok) return;
+                const products = await lookup.json();
+                const matched = products.find(p => Number(p.id) === item.id);
+                if (matched && matched.gst != null) item.gst = Number(matched.gst);
+            } catch (error) {
+                console.warn(`Could not fetch GST for ${item.name}:`, error);
+            }
+        }));
+
+        // The total is calculated in frontend by adding backend Amount values.
+        renderCart();
+    } catch (error) {
+        console.error("Get cart error:", error);
+        alert("Unable to load cart: " + error.message);
+    }
+}
 
 // ======================================
 // SEARCH PRODUCTS FROM DJANGO BACKEND
 // ======================================
 
 async function showSuggestions() {
-
     const query = $("search").value.trim();
-
     const box = $("suggestions");
 
     clearTimeout(searchTimeout);
 
     if (!query) {
-
         currentSearchRequest++;
-
         searchProducts = [];
-
         box.classList.remove("show");
-
         box.innerHTML = "";
-
         return;
     }
 
     searchTimeout = setTimeout(async () => {
-
         const requestId = ++currentSearchRequest;
 
         try {
-
             const response = await fetch(
                 `${SEARCH_PRODUCT_URL}?search=${encodeURIComponent(query)}`
             );
@@ -598,83 +619,45 @@ async function showSuggestions() {
 
             const products = await response.json();
 
-            if (requestId !== currentSearchRequest) {
-                return;
-            }
+            if (requestId !== currentSearchRequest) return;
 
             searchProducts = products;
 
             box.innerHTML = products.length
-
                 ? products.map(p => `
-
-                    <div
-                        class="suggestion"
-                        role="option"
-                        tabindex="0"
-                        onclick="addProduct(${Number(p.id)})"
-                        onkeydown="if(event.key==='Enter')addProduct(${Number(p.id)})">
-
+                    <div class="suggestion" role="option" tabindex="0"
+                         onclick="addProduct(${Number(p.id)})"
+                         onkeydown="if(event.key==='Enter')addProduct(${Number(p.id)})">
                         <div>
-
-                            <div class="suggestion-name">
-                                ${p.name}
-                            </div>
-
+                            <div class="suggestion-name">${p.name}</div>
                             <div class="suggestion-info">
                                 ${p.sku} · ${p.category} · GST ${p.gst}%
                             </div>
-
                         </div>
-
-                        <div class="suggestion-price">
-                            ${money(p.MRP)}
-                        </div>
-
+                        <div class="suggestion-price">${money(p.MRP)}</div>
                     </div>
-
                 `).join("")
-
                 : `<div class="empty">No matching products found</div>`;
 
             box.classList.add("show");
-
         } catch (error) {
-
-            if (requestId !== currentSearchRequest) {
-                return;
-            }
-
+            if (requestId !== currentSearchRequest) return;
             console.error("Product search error:", error);
-
-            box.innerHTML =
-                `<div class="empty">Unable to search products</div>`;
-
+            box.innerHTML = `<div class="empty">Unable to search products</div>`;
             box.classList.add("show");
-
         }
-
     }, 300);
-
 }
-
 
 // ======================================
 // ADD PRODUCT TO DATABASE CART
 // ======================================
 
 async function addProduct(id) {
-
-    const product = searchProducts.find(
-        p => Number(p.id) === Number(id)
-    );
-
+    const product = searchProducts.find(p => Number(p.id) === Number(id));
     if (!product) return;
 
     try {
-
-        console.log("Add to Cart URL:", ADD_TO_CART_URL);
-
         const csrfToken = getCSRFToken();
 
         if (!csrfToken) {
@@ -683,319 +666,193 @@ async function addProduct(id) {
         }
 
         const response = await fetch(ADD_TO_CART_URL, {
-
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json",
                 "X-CSRFToken": csrfToken
             },
-
             body: JSON.stringify({
                 product_id: Number(product.id),
                 quantity: 1
             })
-
         });
 
-        // Read response as text first.
-        // This prevents JSON parsing errors if Django returns an HTML error page.
-
-        const responseText = await response.text();
-
-        console.log("Add to Cart HTTP Status:", response.status);
-
-        console.log("Add to Cart Response:", responseText);
-
-        let result;
-
-        try {
-
-            result = JSON.parse(responseText);
-
-        } catch (error) {
-
-            console.error("Backend did not return JSON:", responseText);
-
-            alert(
-                "Backend returned an invalid response. HTTP Status: " +
-                response.status +
-                ". Check the browser console."
-            );
-
-            return;
-        }
-
-        // Handle backend errors
+        const result = await response.json();
 
         if (!response.ok) {
-
-            let errorMessage =
-                result.message ||
-                JSON.stringify(result.errors || result);
-
-            alert(errorMessage);
-
+            alert(result.message || JSON.stringify(result.errors || result));
             return;
         }
 
-        // Update local cart only after successful backend response
-
-        const existing = cart.find(
-            p => Number(p.id) === Number(id)
-        );
-
-        if (existing) {
-
-            existing.qty++;
-
-        } else {
-
-            cart.push({
-
-                ...product,
-
-                mrp: Number(product.MRP),
-
-                gst: Number(product.gst),
-
-                sp: Number(product.MRP),
-
-                qty: 1
-
-            });
-
-        }
-
-        // Clear search
+        // Refresh frontend cart from database after successful add.
+        await getCart();
 
         searchProducts = [];
-
         $("search").value = "";
-
         $("suggestions").classList.remove("show");
-
         $("suggestions").innerHTML = "";
-
         clearTimeout(searchTimeout);
-
         currentSearchRequest++;
-
-        renderCart();
-
     } catch (error) {
-
         console.error("Add to cart error:", error);
-
         alert("Request failed: " + error.message);
-
     }
-
 }
 
-
 // ======================================
-// CART CALCULATIONS
-// ======================================
-
-function lineTotal(p) {
-
-    return p.sp * p.qty;
-
-}
-
-
-// ======================================
-// RENDER CART
+// RENDER CART USING BACKEND DATA
 // ======================================
 
 function renderCart() {
-
     $("cartBody").innerHTML = cart.length
-
         ? cart.map((p, i) => `
-
             <tr>
-
                 <td>${i + 1}</td>
-
                 <td>
-
                     <div class="product-cell">
-
-                        <span class="product-name">
-                            ${p.name}
-                        </span>
-
-                        <button
-                            class="remove"
-                            title="Remove product"
-                            aria-label="Remove ${p.name}"
-                            onclick="removeProduct(${p.id})">
-                            ×
-                        </button>
-
+                        <span class="product-name">${p.name}</span>
+                        <button class="remove" title="Remove product"
+                                aria-label="Remove ${p.name}"
+                                onclick="removeProduct(${p.cart_item_id})">×</button>
                     </div>
-
                 </td>
-
                 <td>${p.category}</td>
-
                 <td>${money(p.mrp)}</td>
-
                 <td>
-
-                    <input
-                        type="number"
-                        min="0.01"
-                        max="${(p.mrp - 0.01).toFixed(2)}"
-                        step=".01"
-                        value="${p.sp.toFixed(2)}"
-                        aria-label="Price ${p.name}"
-                        onchange="changeSp(${p.id}, this.value)">
-
+                    <input type="number" min="0.01"
+                           max="${(p.mrp - 0.01).toFixed(2)}" step=".01"
+                           value="${p.sp.toFixed(2)}"
+                           aria-label="Discounted Price ${p.name}"
+                           onchange="changeSp(${p.cart_item_id}, this.value)">
                 </td>
-
+                <td>${p.mrp > 0 ? (((p.mrp - p.sp) / p.mrp) * 100).toFixed(2) : "0.00"}%</td>
+                <td>${p.gst == null ? '—' : p.gst + '%'}</td>
                 <td>
-                    ${(((p.mrp - p.sp) / p.mrp) * 100).toFixed(2)}%
-                </td>
-
-                <td>${p.gst}%</td>
-
-                <td>
-
                     <div class="qty">
-
-                        <button onclick="changeQty(${p.id}, -1)">
-                            −
-                        </button>
-
-                        <input
-                            type="number"
-                            min="1"
-                            step="1"
-                            value="${p.qty}"
-                            aria-label="Quantity ${p.name}"
-                            onchange="setQty(${p.id}, this.value)">
-
-                        <button onclick="changeQty(${p.id}, 1)">
-                            +
-                        </button>
-
+                        <button onclick="changeQty(${p.cart_item_id}, -1)">−</button>
+                        <input type="number" min="1" step="1" value="${p.qty}"
+                               aria-label="Quantity ${p.name}"
+                               onchange="setQty(${p.cart_item_id}, this.value)">
+                        <button onclick="increaseQty(${p.cart_item_id})">+</button>
                     </div>
-
                 </td>
-
-                <td>
-                    <strong>${money(lineTotal(p))}</strong>
-                </td>
-
+                <td><strong>${money(p.amount)}</strong></td>
             </tr>
-
         `).join("")
-
         : `
-
             <tr>
-
                 <td colspan="9" class="empty">
                     Cart is empty. Search for a product above to add it to the bill.
                 </td>
-
             </tr>
-
         `;
 
-
-    const total = cart.reduce(
-        (sum, p) => sum + lineTotal(p),
-        0
-    );
-
+    // Frontend sums the Amount values returned by backend.
+    const total = cart.reduce((sum, p) => sum + Number(p.amount || 0), 0);
     $("grandTotal").textContent = money(total);
-
     $("checkoutBtn").disabled = cart.length === 0;
-
 }
 
-
 // ======================================
-// CHANGE SELLING PRICE
+// UPDATE DISCOUNTED PRICE THROUGH API
 // ======================================
 
-function changeSp(id, value) {
-
-    const p = cart.find(x => x.id === id);
-
+async function changeSp(cartItemId, value) {
+    const p = cart.find(x => Number(x.cart_item_id) === Number(cartItemId));
     if (!p) return;
 
-    let sp = Number(value);
+    let price = Number(value);
 
-    if (!Number.isFinite(sp) || sp <= 0) {
-
-        alert("Selling Price must be greater than ₹0.");
-
-        sp = 0.01;
-
+    if (!Number.isFinite(price) || price <= 0) {
+        alert("Discounted Price must be greater than ₹0.");
+        renderCart();
+        return;
     }
 
-    if (sp >= p.mrp) {
-
-        alert("Selling Price must be less than MRP. Discount cannot be 100% or more.");
-
-        sp = Math.max(0.01, p.mrp - 0.01);
-
+    if (price >= p.mrp) {
+        alert("Discounted Price must be less than MRP. Discount cannot be 100% or more.");
+        renderCart();
+        return;
     }
 
-    p.sp = Number(sp.toFixed(2));
+    try {
+        const response = await fetch(DISCOUNTED_PRICE_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCSRFToken()
+            },
+            body: JSON.stringify({
+                cart_item_id: Number(cartItemId),
+                discounted_price: Number(price.toFixed(2))
+            })
+        });
 
-    renderCart();
+        const result = await response.json();
 
+        if (!response.ok) {
+            alert(result.message || JSON.stringify(result));
+            await getCart();
+            return;
+        }
+
+        // Re-fetch so all displayed fields reflect backend/database values.
+        await getCart();
+    } catch (error) {
+        console.error("Discounted price update error:", error);
+        alert("Unable to update discounted price: " + error.message);
+        await getCart();
+    }
 }
 
+// + uses the existing Add-to-Cart API, which increments quantity for
+// an already-added product in the database. No new backend API is needed.
+async function increaseQty(cartItemId) {
+    const item = cart.find(x => Number(x.cart_item_id) === Number(cartItemId));
+    if (!item) return;
 
-// ======================================
-// QUANTITY FUNCTIONS
-// ======================================
+    try {
+        const response = await fetch(ADD_TO_CART_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCSRFToken()
+            },
+            body: JSON.stringify({ product_id: item.id, quantity: 1 })
+        });
+        const result = await response.json();
+        if (!response.ok) {
+            alert(result.message || JSON.stringify(result.errors || result));
+            return;
+        }
+        await getCart();
+    } catch (error) {
+        console.error("Quantity increment error:", error);
+        alert("Unable to increase quantity: " + error.message);
+    }
+}
 
-function setQty(id, value) {
-
-    const p = cart.find(x => x.id === id);
-
+// − and direct quantity entry remain frontend-only unless the existing
+// update-cart-item endpoint supports a suitable update request.
+function setQty(cartItemId, value) {
+    const p = cart.find(x => Number(x.cart_item_id) === Number(cartItemId));
     if (!p) return;
-
     p.qty = Math.max(1, Math.floor(Number(value) || 1));
-
     renderCart();
-
 }
 
-
-function changeQty(id, delta) {
-
-    const p = cart.find(x => x.id === id);
-
+function changeQty(cartItemId, delta) {
+    const p = cart.find(x => Number(x.cart_item_id) === Number(cartItemId));
     if (!p) return;
-
     p.qty = Math.max(1, p.qty + delta);
-
     renderCart();
-
 }
 
-
-// ======================================
-// REMOVE PRODUCT
-// ======================================
-
-function removeProduct(id) {
-
-    cart = cart.filter(x => x.id !== id);
-
+// Remove is currently frontend-only until connected to the remove API.
+function removeProduct(cartItemId) {
+    cart = cart.filter(x => Number(x.cart_item_id) !== Number(cartItemId));
     renderCart();
-
 }
-
 
 // ======================================
 // EVENT LISTENERS
@@ -1003,49 +860,28 @@ function removeProduct(id) {
 
 $("search").addEventListener("input", showSuggestions);
 
-
 $("clearSearch").addEventListener("click", () => {
-
     clearTimeout(searchTimeout);
-
     currentSearchRequest++;
-
     searchProducts = [];
-
     $("search").value = "";
-
     $("suggestions").classList.remove("show");
-
     $("suggestions").innerHTML = "";
-
     $("search").focus();
-
 });
-
 
 $("checkoutBtn").addEventListener("click", () => {
-
     alert("Checkout clicked. Customer/payment workflow can be connected here later.");
-
 });
-
 
 document.addEventListener("click", e => {
-
     if (!e.target.closest(".search-section")) {
-
         $("suggestions").classList.remove("show");
-
     }
-
 });
 
-
-// ======================================
-// INITIAL CART RENDERING
-// ======================================
-
-renderCart();
+// Load saved database cart when page opens.
+getCart();
 
 </script>
 
