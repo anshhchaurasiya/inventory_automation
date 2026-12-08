@@ -24,6 +24,13 @@ class BillCartItemSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    gst = serializers.DecimalField(
+        source='product.gst',
+        max_digits=5,
+        decimal_places=2,
+        read_only=True
+    )
+
     Amount = serializers.SerializerMethodField()
 
     class Meta:
@@ -36,6 +43,7 @@ class BillCartItemSerializer(serializers.ModelSerializer):
             'discounted_price',
             'MRP',
             'category',
+            'gst',
             'Amount'
         ]
 
