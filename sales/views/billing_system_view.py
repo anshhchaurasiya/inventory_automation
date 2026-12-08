@@ -4,7 +4,7 @@ from django.shortcuts import render
 from django.db.models import Q, Sum, F, DecimalField, ExpressionWrapper
 from inventory.models import Product
 from sales.serializer import BillSearchCartSerializer
-from sales.serializer import BillAddToCartSerializer, BillCartItemSerializer, BillDiscountedPriceSerializer,BillUpdateCartSerializer
+from sales.serializer import BillAddToCartSerializer, BillCartItemSerializer, BillDiscountedPriceSerializer,BillUpdateCartSerializer,BillDeleteCartSerializer
 from sales.models import Cart, CartItem
 
 from rest_framework.response import Response
@@ -378,6 +378,50 @@ def update_cart_item_quantity(request):
             "quantity": cart_item.quantity,
             "discounted_price": str(cart_item.discounted_price),
             "amount": str(amount)
+        },
+        status=status.HTTP_200_OK
+    )
+
+
+# =====================================================
+# DELETE CART ITEM
+# =====================================================
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def delete_cart_item(request):
+
+    serializer = BillDeleteCartSerializer(data=request.data)
+
+    serializer.is_valid(raise_exception=True)
+
+    cart_item_id = serializer.validated_data['cart_item_id']
+
+    try:
+        cart_item = CartItem.objects.get(
+            id=cart_item_id,
+            cart__user=request.user
+        )
+
+    except CartItem.DoesNotExist:
+        return Response(
+            {
+                "status": "error",
+                "message": "Cart item not found"
+            },
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    product_name = cart_item.product.name
+
+    cart_item.delete()
+
+    return Response(
+        {
+            "status": "success",
+            "message": "Product removed from cart successfully",
+            "cart_item_id": cart_item_id,
+            "product_name": product_name
         },
         status=status.HTTP_200_OK
     )

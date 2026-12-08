@@ -30,5 +30,6 @@ urlpatterns = [
     path('discounted-price/', views.discounted_price, name='discounted-price'),
     path('billing/cart/', views.bill_get_cart, name='billing-get-cart'),
     path('billing/update-cart-quantity/', views.update_cart_item_quantity, name='billing-update-cart-quantity'),
+    path('billing/delete-cart-item/',views.delete_cart_item,name='billing-delete-cart-item'),
 
 ]

@@ -11,3 +11,4 @@ from sales.serializer.bill_add_to_cart_serializer import BillAddToCartSerializer
 from sales.serializer.bill_get_cart_serializer import BillCartItemSerializer
 from sales.serializer.bill_discounted_price_serializer import BillDiscountedPriceSerializer
 from sales.serializer.bill_update_cart_serializer import BillUpdateCartSerializer
+from sales.serializer.bill_delete_cart_serializer import BillDeleteCartSerializer

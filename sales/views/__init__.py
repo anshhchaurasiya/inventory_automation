@@ -14,7 +14,7 @@ from .order_history import (
     order_details,
 )
 
-from .billing_system_view import ( billing_page,search_product, add_to_cart_for_billing, discounted_price,bill_get_cart,update_cart_item_quantity)
+from .billing_system_view import ( billing_page,search_product, add_to_cart_for_billing, discounted_price,bill_get_cart,update_cart_item_quantity,delete_cart_item)
     
 __all__ = [
     "customer_details",
@@ -34,4 +34,5 @@ __all__ = [
     "discounted_price",
     "bill_get_cart",
     "update_cart_item_quantity",
+    "delete_cart_item"
 ]
