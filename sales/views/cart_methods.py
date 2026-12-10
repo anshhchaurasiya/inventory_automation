@@ -24,19 +24,58 @@ import json
 from django.http import JsonResponse
 
 
+
+
+
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
+from decimal import Decimal
+
+from sales.models.Cart import Cart
+
+
 @login_required()
 def customer_details(request):
-    print(float(request.GET.get('total')),"next",request.GET.get('total_quantity'))
-    context={'total':request.GET.get('total'),
-             'total_quantity':request.GET.get('total_quantity')}
-    print(context)
 
-    if request.method == "POST":
-        data = json.loads(request.body)
-        print(data,"data")
-    #     return render(request, "sales/customer_form.html", context)
+    cart = Cart.objects.filter(
+        user=request.user
+    ).first()
 
-    return render(request, "sales/customer_form.html",context)
+    total_quantity = 0
+    total_price = Decimal('0.00')
+    total_discount = Decimal('0.00')
+    final_price = Decimal('0.00')
+
+    if cart:
+
+        cart_items = cart.items.select_related('product').all()
+
+        for item in cart_items:
+
+            total_quantity += item.quantity
+
+            total_price += item.quantity * item.product.MRP
+
+            total_discount += item.quantity * (
+                item.product.MRP - item.discounted_price
+            )
+
+        final_price = total_price - total_discount
+
+    context = {
+        'total_quantity': total_quantity,
+        'total_price': total_price,
+        'total_discount': total_discount,
+        'final_price': final_price
+    }
+
+    return render(
+        request,
+        "sales/customer_form.html",
+        context
+    )
+
+
 
 @login_required()
 def invoice_page(request):
