@@ -460,26 +460,21 @@ def remove_cart_item(request, item_id):
         status=status.HTTP_200_OK
     )
 
+from decimal import Decimal
+from django.db import transaction
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework import status
 
-# =====================================================
-# CHECKOUT
-# =====================================================
-login_required
+
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def checkout(request):
-    # print(request.data)
-    print(dict(request.session))
+
     serializer = CheckoutSerializer(data=request.data)
 
-    if not serializer.is_valid():
-        return Response(
-            {
-                "status": "error",
-                "errors": serializer.errors
-            },
-            status=status.HTTP_400_BAD_REQUEST
-        )
+    serializer.is_valid(raise_exception=True)
 
     if not serializer.validated_data.get('confirm_checkout', True):
         return Response(
@@ -489,6 +484,13 @@ def checkout(request):
             },
             status=status.HTTP_400_BAD_REQUEST
         )
+
+    # Validate customer details before creating purchase
+    customer_details_serializer = CustomerDetailsSerializer(
+        data=request.data
+    )
+
+    customer_details_serializer.is_valid(raise_exception=True)
 
     with transaction.atomic():
 
@@ -524,7 +526,7 @@ def checkout(request):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # Lock all required product rows in a consistent order
+        # Lock products
         product_ids = [
             item.product_id for item in cart_items
         ]
@@ -537,10 +539,14 @@ def checkout(request):
             product.id: product for product in products
         }
 
-        total_amount = Decimal("0.00")
+        total_quantity = 0
+        total_price = Decimal("0.00")
+        total_discount = Decimal("0.00")
+        final_price = Decimal("0.00")
+
         purchase_items = []
 
-        # Validate stock and calculate total
+        # Calculate totals and validate stock
         for item in cart_items:
 
             product = product_map.get(item.product_id)
@@ -566,30 +572,37 @@ def checkout(request):
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-            unit_price = product.price
+            # Calculate original price
+            total_quantity += item.quantity
 
-            subtotal = unit_price * item.quantity
+            total_price += product.MRP * item.quantity
 
-            total_amount += subtotal
+            # Calculate discount
+            discount = product.MRP - item.discounted_price
+
+            total_discount += discount * item.quantity
+
+            # Calculate final price
+            final_price += item.discounted_price * item.quantity
 
             purchase_items.append(
                 {
                     "product": product,
                     "quantity": item.quantity,
-                    "unit_price": unit_price
+                    "unit_price": item.discounted_price
                 }
             )
 
-        # Create purchase
+        # Create purchase using final discounted amount
         purchase = Purchase.objects.create(
             user=request.user,
-            total_amount=total_amount,
+            total_amount=final_price,
             status='Completed'
         )
 
-        # Create purchase items and deduct stock
         purchase_item_objects = []
 
+        # Deduct stock and prepare purchase items
         for item_data in purchase_items:
 
             product = item_data['product']
@@ -605,7 +618,8 @@ def checkout(request):
                     purchase=purchase,
                     product=product,
                     quantity=item_data['quantity'],
-                    unit_price=item_data['unit_price']
+                    unit_price=item_data['unit_price'],
+                    discounted_price=item_data['unit_price']
                 )
             )
 
@@ -613,36 +627,34 @@ def checkout(request):
             purchase_item_objects
         )
 
-        # Clear cart only after successful purchase creation
+        # Save customer details
+        customer_details_serializer.save(
+            purchase=purchase
+        )
+
+        # Clear cart
         CartItem.objects.filter(
             cart=cart
         ).delete()
-    data=request.data
-    print(data)
-    customer_details_serialzer=CustomerDetailsSerializer(data=data)
-    if customer_details_serialzer.is_valid():
-        customer_details_serialzer.save(purchase=purchase)
-    else:
-        return Response(
-                    {
-                        "status": "error",
-                        "errors": serializer.errors
-                    },
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-    purchase_serializer = PurchaseSerializer(purchase)
-    data=json.loads(request.body)
-    data=dict(purchase_serializer.data)|data
-    # print(data)
 
+    # Prepare response
+    purchase_serializer = PurchaseSerializer(purchase)
+
+    response_data = dict(purchase_serializer.data)
+
+    response_data.update({
+        'total_quantity': total_quantity,
+        'total_price': str(total_price),
+        'total_discount': str(total_discount),
+        'final_price': str(final_price),
+        'customer_details': customer_details_serializer.data
+    })
 
     return Response(
         {
             "status": "success",
             "message": "Purchase created successfully",
-            # "data": purchase_serializer.data
-            'data':data
+            "data": response_data
         },
         status=status.HTTP_201_CREATED
     )
-
