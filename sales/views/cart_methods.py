@@ -485,7 +485,7 @@ def checkout(request):
             status=status.HTTP_400_BAD_REQUEST
         )
 
-    # Validate customer details before creating purchase
+    # Validate customer details
     customer_details_serializer = CustomerDetailsSerializer(
         data=request.data
     )
@@ -494,6 +494,7 @@ def checkout(request):
 
     with transaction.atomic():
 
+        # Get user's cart
         cart = Cart.objects.filter(
             user=request.user
         ).first()
@@ -507,10 +508,12 @@ def checkout(request):
                 status=status.HTTP_404_NOT_FOUND
             )
 
+        # Lock cart
         cart = Cart.objects.select_for_update().get(
             pk=cart.pk
         )
 
+        # Get and lock cart items
         cart_items = list(
             CartItem.objects.select_for_update()
             .filter(cart=cart)
@@ -526,7 +529,7 @@ def checkout(request):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # Lock products
+        # Lock all required product rows
         product_ids = [
             item.product_id for item in cart_items
         ]
@@ -539,6 +542,7 @@ def checkout(request):
             product.id: product for product in products
         }
 
+        # Initialize totals
         total_quantity = 0
         total_price = Decimal("0.00")
         total_discount = Decimal("0.00")
@@ -546,7 +550,7 @@ def checkout(request):
 
         purchase_items = []
 
-        # Calculate totals and validate stock
+        # Validate stock and calculate totals
         for item in cart_items:
 
             product = product_map.get(item.product_id)
@@ -572,28 +576,30 @@ def checkout(request):
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-            # Calculate original price
+            # Total quantity
             total_quantity += item.quantity
 
+            # Original price (MRP)
             total_price += product.MRP * item.quantity
 
-            # Calculate discount
+            # Discount amount
             discount = product.MRP - item.discounted_price
 
             total_discount += discount * item.quantity
 
-            # Calculate final price
+            # Final selling price
             final_price += item.discounted_price * item.quantity
 
             purchase_items.append(
                 {
                     "product": product,
                     "quantity": item.quantity,
-                    "unit_price": item.discounted_price
+                    "unit_price": product.MRP,
+                    "discounted_price": item.discounted_price
                 }
             )
 
-        # Create purchase using final discounted amount
+        # Create purchase
         purchase = Purchase.objects.create(
             user=request.user,
             total_amount=final_price,
@@ -619,30 +625,31 @@ def checkout(request):
                     product=product,
                     quantity=item_data['quantity'],
                     unit_price=item_data['unit_price'],
-                    discounted_price=item_data['unit_price']
+                    discounted_price=item_data['discounted_price']
                 )
             )
 
+        # Bulk create purchase items
         PurchaseItem.objects.bulk_create(
             purchase_item_objects
         )
 
-        # Save customer details
+        # Save customer details against purchase
         customer_details_serializer.save(
             purchase=purchase
         )
 
-        # Clear cart
+        # Clear cart after successful checkout
         CartItem.objects.filter(
             cart=cart
         ).delete()
 
-    # Prepare response
+    # Prepare purchase response
     purchase_serializer = PurchaseSerializer(purchase)
 
-    response_data = dict(purchase_serializer.data)
+    data = dict(purchase_serializer.data) | dict(request.data)
 
-    response_data.update({
+    data.update({
         'total_quantity': total_quantity,
         'total_price': str(total_price),
         'total_discount': str(total_discount),
@@ -654,7 +661,7 @@ def checkout(request):
         {
             "status": "success",
             "message": "Purchase created successfully",
-            "data": response_data
+            "data": data
         },
         status=status.HTTP_201_CREATED
     )

@@ -26,8 +26,9 @@ class PurchaseItemSerializer(serializers.ModelSerializer):
             'sku',
             'quantity',
             'unit_price',
-            'subtotal'
+            'subtotal',
+            'discounted_price'
         ]
 
     def get_subtotal(self, obj):
-        return obj.quantity * obj.unit_price
+        return obj.quantity * obj.discounted_price
