@@ -1084,7 +1084,7 @@
             return;
         }
 
-        if (price >= p.mrp) {
+        if (price > p.mrp) {
             alert("Discounted Price must be less than MRP. Discount cannot be 100% or more.");
             renderCart();
             return;
