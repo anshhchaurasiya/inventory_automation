@@ -1233,8 +1233,8 @@
             return;
         }
 
-        if (price >= p.mrp) {
-            alert("Discounted Price must be less than MRP. Discount cannot be 100% or more.");
+        if (discounted_price > p.mrp) {
+            alert("Discounted Price must be less than MRP.");
             renderCart();
             return;
         }
