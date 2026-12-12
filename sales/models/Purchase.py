@@ -30,6 +30,8 @@ class Purchase(models.Model):
         decimal_places=2
     )
 
+    payment_method=models.CharField(max_length=20, null=False , blank= False)
+
     purchase_date = models.DateTimeField(auto_now_add=True)
 
     status = models.CharField(
@@ -37,6 +39,7 @@ class Purchase(models.Model):
         choices=PURCHASE_STATUS_CHOICES,
         default='pending'
     )
+
 
     class Meta:
         db_table = 'Purchases'

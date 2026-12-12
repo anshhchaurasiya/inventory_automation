@@ -34,7 +34,6 @@ from sales.models.Cart import Cart
 @login_required()
 def customer_details(request):
 
-    print(request.user.outlet_id)
     cart = Cart.objects.filter(
         user=request.user
     ).first()

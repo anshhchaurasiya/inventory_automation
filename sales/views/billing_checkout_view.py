@@ -54,7 +54,8 @@ def checkout(request):
     )
 
     customer_details_serializer.is_valid(raise_exception=True)
-
+    payment_method=customer_details_serializer.validated_data['payment_method']
+    
     with transaction.atomic():
 
         # Get user's cart
@@ -167,7 +168,8 @@ def checkout(request):
             user=request.user,
             total_amount=final_price,
             status='Completed',
-            outlet_id=request.user.outlet_id
+            outlet_id=request.user.outlet_id,
+            payment_method=payment_method
         )
 
         purchase_item_objects = []
