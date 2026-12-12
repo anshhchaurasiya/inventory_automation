@@ -1,17 +1,27 @@
 from django.db import models
 from django.conf import settings
+from inventory.models import Outlet
 
-PURCHASE_STATUS_CHOICES  = (
+
+PURCHASE_STATUS_CHOICES = (
     ('pending', 'Pending'),
-    ('completed','Completed'),
-    ('cancelled','Cancelled'),
-    )
+    ('completed', 'Completed'),
+    ('cancelled', 'Cancelled'),
+)
+
 
 class Purchase(models.Model):
     id = models.AutoField(primary_key=True)
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
+        related_name='purchases'
+    )
+
+    outlet = models.ForeignKey(
+        Outlet,
+        on_delete=models.PROTECT,
         related_name='purchases'
     )
 
@@ -21,12 +31,13 @@ class Purchase(models.Model):
     )
 
     purchase_date = models.DateTimeField(auto_now_add=True)
+
     status = models.CharField(
         max_length=20,
         choices=PURCHASE_STATUS_CHOICES,
         default='pending'
     )
-    
+
     class Meta:
         db_table = 'Purchases'
         verbose_name = 'Purchase'

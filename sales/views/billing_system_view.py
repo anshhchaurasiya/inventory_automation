@@ -2,10 +2,12 @@ from django.http import JsonResponse
 from django.shortcuts import render
 
 from django.db.models import Q, Sum, F, DecimalField, ExpressionWrapper
+from django.urls import reverse
 from inventory.models import Product
 from sales.serializer import BillSearchCartSerializer
 from sales.serializer import BillAddToCartSerializer, BillCartItemSerializer, BillDiscountedPriceSerializer,BillUpdateCartSerializer,BillDeleteCartSerializer
 from sales.models import Cart, CartItem
+from django.shortcuts import redirect
 
 from rest_framework.response import Response
 
@@ -43,13 +45,16 @@ def search_product(request):
 # =====================================================
 # ADD TO CART
 # =====================================================
+
 @login_required
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def add_to_cart_for_billing(request):
-
+    if request.user.outlet_id==None:
+        return redirect('billing-page')
+        
     serializer = BillAddToCartSerializer(data=request.data)
-    print(request.data)
+
     if not serializer.is_valid():
         return Response(
             {
@@ -196,15 +201,7 @@ def bill_get_cart(request):
             )
         )
     )['total'] or Decimal("0.00")
-    print(        {
-            "status": "success",
-            "message": "Cart retrieved successfully",
-            "data": {
-                "cart_id": cart.id,
-                "items": serializer.data,
-                "total_amount": total_amount
-            }
-        })
+
     return Response(
         {
             "status": "success",

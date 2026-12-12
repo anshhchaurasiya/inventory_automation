@@ -5,16 +5,16 @@ from . import views
 urlpatterns = [
 
     # HTML FRONTEND
-    path('cart-page/', views.cart_page, name='cart-page'),
+    # path('cart-page/', views.cart_page, name='cart-page'),
 
     # PRODUCT SEARCH
     path('search/', views.search_product, name='search-product'),
 
-    # CART OPERATIONS
-    path('cart/add/', views.add_to_cart, name='add-to-cart'),
-    path('cart/', views.get_cart, name='get-cart'),
-    path('cart/update/<int:item_id>/', views.update_cart_item, name='update-cart-item'),
-    path('cart/remove/<int:item_id>/', views.remove_cart_item, name='remove-cart-item'),
+    # # CART OPERATIONS
+    # path('cart/add/', views.add_to_cart, name='add-to-cart'),
+    # path('cart/', views.get_cart, name='get-cart'),
+    # path('cart/update/<int:item_id>/', views.update_cart_item, name='update-cart-item'),
+    # path('cart/remove/<int:item_id>/', views.remove_cart_item, name='remove-cart-item'),
 
     # CHECKOUT
     path('checkout/', views.checkout, name='checkout'),

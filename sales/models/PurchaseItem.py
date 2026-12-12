@@ -31,7 +31,7 @@ class PurchaseItem(models.Model):
 
     @property
     def subtotal(self):
-        return self.quantity * self.unit_price    
+        return self.quantity * self.discounted_price
 
     class Meta:
         db_table = 'PurchaseItems'

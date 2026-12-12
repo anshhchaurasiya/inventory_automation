@@ -35,7 +35,7 @@ def login(request):
         user = authenticate(request, email=email, password=password) 
         if user is not None:
             auth_login(request, user)
-            return redirect("cart-page")
+            return redirect('billing-page')
         else:
             return render(request, 'authentication/login.html',context={"error":"Invalid email or password",
                                                                         "email":email})
