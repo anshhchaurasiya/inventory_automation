@@ -8,7 +8,7 @@ from datetime import datetime, time, timedelta
 
 
 def manager_dashboard(request):
-    if request.user.role!='Manager':
+    if request.user.role!='Manager' or request.user.outlet_id==None:
         return redirect("login")
     
     today = timezone.localdate()
@@ -20,7 +20,7 @@ def manager_dashboard(request):
     end_date = timezone.make_aware(
         datetime.combine(today + timedelta(days=1), time.min)
     )
-    print(start_date,end_date)
+
     outlet_id=request.user.outlet_id
     
     dashboard=ManagerDashboard(outlet_id,start_date,end_date)
