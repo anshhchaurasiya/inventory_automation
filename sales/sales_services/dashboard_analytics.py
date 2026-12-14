@@ -1,5 +1,9 @@
-from django.db.models import Avg, Count, DecimalField, ExpressionWrapper, F, Sum
+from django.db.models import Avg, Count, DecimalField, ExpressionWrapper, F, Sum, Value 
 from sales.models import Purchase,PurchaseItem
+from decimal import Decimal
+from django.db.models.functions import Concat, Trim
+from authentication.models import CustomUser
+
 
 
 class ManagerDashboard:
@@ -17,28 +21,20 @@ class ManagerDashboard:
             status="Completed"
         )
 
-    # 2. Today's total Sales
-    def get_total_sales(self):
-        total = self.get_purchases().aggregate(
-            total=Sum("total_amount")
-        )["total"]
-        return total or 0
+    # 1. Today's total Sales + Total Bills + Average Order Value (AOV)
+    def get_sales_summary(self):
+        data = self.get_purchases().aggregate(
+            total_sales=Sum("total_amount"),
+            total_bills=Count("id"),
+            aov=Avg("total_amount"),
+        )
+        return {
+            "total_sales": data["total_sales"] or Decimal("0.00"),
+            "total_bills": data["total_bills"] or 0,
+            "aov": data["aov"] or Decimal("0.00"),
+        }
 
-    # 3. Total Bills
-    def get_total_bills(self):
-        total = self.get_purchases().aggregate(
-            total=Count("id")
-        )["total"]
-        return total or 0
-
-    # 4. Average Order Value (AOV)
-    def get_average_order_value(self):
-        result = self.get_purchases().aggregate(
-            aov=Avg("total_amount")
-        )["aov"]
-        return result or 0
-
-    # 5. Total Products Sold
+    # 2. Total Products Sold
     def get_total_products_sold(self):
         total = PurchaseItem.objects.filter(
             purchase__in=self.get_purchases()
@@ -47,7 +43,7 @@ class ManagerDashboard:
         )["total"]
         return total or 0
 
-    # 7. Top 3 most sold products based on quantity
+    # 3. Top 3 most sold products based on quantity
     def get_product_sales(self):
         return PurchaseItem.objects.filter(
             purchase__in=self.get_purchases()
@@ -58,48 +54,8 @@ class ManagerDashboard:
             total_quantity=Sum("quantity")
         ).order_by("-total_quantity")[:3]
 
-    # 8. Total quantity & sales by salesman
-    def get_salesman_sales(self):
-        # Query from PurchaseItem so total_sales and total_bills don't multiply by item count
-        return PurchaseItem.objects.filter(
-            purchase__in=self.get_purchases()
-        ).values(
-            "purchase__user_id",
-            "purchase__user__first_name",
-            "purchase__user__last_name"
-        ).annotate(
-            total_sales=Sum(F("discounted_price") * F("quantity")),
-            total_bills=Count("purchase_id", distinct=True),
-            total_quantity_sold=Sum("quantity")
-        ).order_by("-total_quantity_sold")[:3]
-
-    # 9. Gross Profit by Salesman
-    def get_salesman_gross_profit(self):
-        return PurchaseItem.objects.filter(
-            purchase__in=self.get_purchases()
-        ).values(
-            "purchase__user_id",
-            "purchase__user__first_name",
-            "purchase__user__last_name"
-        ).annotate(
-            gross_profit=Sum(
-                ExpressionWrapper(
-                    (F("discounted_price") - F("product__price")) * F("quantity"),  # Fixed: * instead of -
-                    output_field=DecimalField(max_digits=12, decimal_places=2)
-                )
-            )
-        ).order_by("-gross_profit")[:3]
-
-    # 10. Payment Summary
-    def get_payment_summary(self):
-        return self.get_purchases().values(
-            "payment_method"
-        ).annotate(
-            total_sales=Sum("total_amount"),
-            total_bills=Count("id")
-        ).order_by("-total_sales")
-
-    # 11. Top Selling Products
+    
+    # 4. Top Selling Products
     def get_top_selling_products(self):
         return PurchaseItem.objects.filter(
             purchase__in=self.get_purchases()
@@ -116,3 +72,75 @@ class ManagerDashboard:
                 )
             )
         ).order_by("-total_gross_profit")[:3]
+# Sales contribution by each salesman
+
+    def get_salesman_sales(self):
+
+        return self.get_purchases().values(
+            "user_id",
+            salesman_name=Trim(
+                Concat(
+                    F("user__first_name"),
+                    Value(" "),
+                    F("user__last_name")
+                )
+            )
+        ).annotate(
+            total_sales=Sum("total_amount"),
+            total_bills=Count("id")
+        ).order_by("-total_sales")
+
+
+    # 6. Gross Profit by Salesman
+    def get_salesman_gross_profit(self):
+        return PurchaseItem.objects.filter(
+            purchase__in=self.get_purchases()
+        ).values(
+            "purchase__user_id",
+            salesman_name=Trim(
+                Concat(
+                    F("purchase__user__first_name"),
+                    Value(" "),
+                    F("purchase__user__last_name")
+                )
+            )
+        ).annotate(
+            gross_profit=Sum(
+                ExpressionWrapper(
+                    (F("discounted_price") - F("product__price")) * F("quantity"),  # Fixed: * instead of -
+                    output_field=DecimalField(max_digits=12, decimal_places=2)
+                )
+            )
+        ).order_by("-gross_profit")[:3]
+
+
+    # 7. Payment Summary
+    def get_payment_summary(self):
+        return self.get_purchases().values(
+            "payment_method"
+        ).annotate(
+            total_sales=Sum("total_amount"),
+            total_bills=Count("id")
+        ).order_by("-total_sales")
+
+
+
+# 8. Salesman-wise COD Sales
+
+    def get_salesman_cod_sales(self):
+
+        return self.get_purchases().filter(
+            payment_method="COD"
+        ).values(
+            "user_id",
+            "user__first_name",
+            "user__last_name"
+        ).annotate(
+            total_cod=Sum("total_amount")
+        ).order_by("-total_cod")
+
+    def get_total_employees(self):
+        return CustomUser.objects.filter(
+            outlet_id=self.outlet_id,
+            is_active=True
+        ).count()

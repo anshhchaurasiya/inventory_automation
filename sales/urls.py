@@ -9,12 +9,7 @@ urlpatterns = [
 
     # PRODUCT SEARCH
     path('search/', views.search_product, name='search-product'),
-
-    # # CART OPERATIONS
-    # path('cart/add/', views.add_to_cart, name='add-to-cart'),
-    # path('cart/', views.get_cart, name='get-cart'),
-    # path('cart/update/<int:item_id>/', views.update_cart_item, name='update-cart-item'),
-    # path('cart/remove/<int:item_id>/', views.remove_cart_item, name='remove-cart-item'),
+    path("test/", views.manager_dashboard, name='test'),
 
     # CHECKOUT
     path('checkout/', views.checkout, name='checkout'),

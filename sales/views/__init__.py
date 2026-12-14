@@ -9,6 +9,7 @@ from .billing_system_view import ( billing_page,search_product, add_to_cart_for_
 
 from .billing_checkout_view import checkout,invoice_page
 from .customer_details_form import customer_details
+from .manager_dashboard_view import manager_dashboard
     
 __all__ = [
     "customer_details",
@@ -31,4 +32,5 @@ __all__ = [
     "delete_cart_item",
     "checkout",
     "customer_details"
+    "manager_dashboard"
 ]
