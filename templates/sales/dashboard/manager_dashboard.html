@@ -1,64 +1,770 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>InventoryPro · Analytics Dashboard</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{% extends 'base.html' %}
+
+{% block title %}InventoryPro · Manager Dashboard{% endblock %}
+
+{% block extra_css %}
 <style>
-:root{--navy:#172238;--navy2:#253651;--ink:#1c2a40;--muted:#758197;--line:#e5e9f0;--bg:#f3f5f9;--white:#fff;--blue:#4776e6;--teal:#20b7a4;--purple:#8b70e8;--orange:#f4a64b;--red:#e96b75;--green:#249b68;--shadow:0 8px 26px rgba(24,39,66,.055)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px}button,select{font:inherit}.topbar{height:72px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:10;box-shadow:0 3px 16px #0b14262b}.brand{font-size:20px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:11px}.brand-mark{width:35px;height:35px;border-radius:11px;background:linear-gradient(135deg,#638cf7,#28c5b2);display:grid;place-items:center;font-size:18px;box-shadow:0 5px 15px #4776e644}.top-actions{display:flex;align-items:center;gap:12px}.avatar{width:35px;height:35px;border-radius:50%;background:#e4eaff;color:#263755;display:grid;place-items:center;font-weight:800}.user-label{font-size:12px;color:#cbd4e5}.layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:calc(100vh - 72px)}.sidebar{background:var(--navy);color:#d6deeb;padding:26px 14px;display:flex;flex-direction:column;gap:24px}.nav-group-label{font-size:10px;letter-spacing:1.5px;color:#8d9bb2;font-weight:800;padding:0 14px;margin-bottom:9px}.nav-item{display:flex;align-items:center;gap:13px;padding:12px 14px;margin:3px 0;border-radius:9px;color:#d0d9e8;text-decoration:none;font-weight:550;transition:.2s}.nav-item .ico{width:20px;text-align:center;font-size:17px}.nav-item:hover{background:#ffffff0c}.nav-item.active{background:#33435f;color:#fff;box-shadow:inset 3px 0 #6f96ff}.sidebar-bottom{margin-top:auto;padding:16px 14px;border-top:1px solid #ffffff19;color:#9eabc0;font-size:12px;line-height:1.6}.main{padding:28px;min-width:0;max-width:1700px;width:100%;margin:0 auto}.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:24px;flex-wrap:wrap}.eyebrow{color:var(--blue);font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px}.page-head h1{font-size:27px;letter-spacing:-.8px;margin:0 0 7px;font-weight:800}.subhead{color:var(--muted);font-size:13px}.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.select-wrap{background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 12px;box-shadow:0 2px 5px #18274206}.filters select{border:0;background:transparent;padding:11px 2px;color:#344259;outline:none;min-width:126px}.date-pill{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 14px;color:#4b5870;font-size:12px;font-weight:650}.btn{border:0;background:var(--navy2);color:white;padding:11px 15px;border-radius:10px;font-weight:700;cursor:pointer;box-shadow:0 4px 10px #25365120}.btn:hover{background:#314663}.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;margin-bottom:20px}.kpi{position:relative;overflow:hidden;background:#fff;border:1px solid #e9edf3;border-radius:15px;padding:20px 20px 17px;box-shadow:var(--shadow);min-height:154px}.kpi:after{content:"";position:absolute;width:115px;height:115px;border-radius:50%;right:-35px;top:-45px;background:var(--tint);opacity:.72}.kpi-top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}.kpi-label{color:#6e7a8f;font-size:12px;font-weight:700}.kpi-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--tint);color:var(--accent)}.kpi-value{font-size:29px;letter-spacing:-1px;font-weight:850;margin:15px 0 6px;position:relative;z-index:1}.kpi-foot{font-size:11px;color:#8290a3;position:relative;z-index:1}.kpi-foot strong{color:var(--green);font-weight:800}.kpi-foot .neutral{color:#738199}.row{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:18px;margin-bottom:20px}.row.equal{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{background:#fff;border:1px solid #e8ecf2;border-radius:15px;box-shadow:var(--shadow);padding:20px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:17px}.panel-title{font-size:15px;font-weight:800;letter-spacing:-.2px;margin:0 0 5px}.panel-sub{font-size:11px;color:#8a95a7}.panel-tag{border-radius:8px;padding:7px 10px;background:#f2f5fb;color:#61718a;font-size:10px;font-weight:800;white-space:nowrap}.chart-area{height:260px;position:relative}.chart-area.small{height:225px}.donut-layout{display:grid;grid-template-columns:minmax(140px,1fr) minmax(130px,.9fr);align-items:center;gap:12px;min-height:225px}.donut-canvas{height:215px;position:relative}.legend-list{display:flex;flex-direction:column;gap:14px}.legend-row{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:11px}.legend-dot{height:9px;width:9px;border-radius:3px}.legend-name{color:#68758a}.legend-value{font-weight:800;color:#28364d}.legend-percent{color:#9aa4b3;font-size:10px;margin-top:3px}.metric-switch{display:flex;gap:3px;background:#f2f4f8;border-radius:9px;padding:3px}.metric-switch button{border:0;background:transparent;border-radius:7px;padding:7px 9px;color:#778399;font-size:10px;font-weight:800;cursor:pointer}.metric-switch button.active{background:white;color:#2b3c58;box-shadow:0 2px 5px #1b2c4610}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#8b96a8;font-weight:800;padding:12px 11px;background:#f8f9fc;border-bottom:1px solid var(--line)}td{padding:14px 11px;border-bottom:1px solid #edf0f5;font-size:12px;color:#4a5870}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fafbfe}.person{display:flex;align-items:center;gap:9px;font-weight:750;color:#2b3950}.person-avatar{width:30px;height:30px;border-radius:9px;background:#e9efff;color:#4568bb;display:grid;place-items:center;font-size:10px;font-weight:850}.quantity{font-weight:850;color:#253651}.rank{width:25px;height:25px;border-radius:8px;background:#f0f3f8;display:grid;place-items:center;font-weight:850;color:#64728a;font-size:11px}.product-cell{display:flex;align-items:center;gap:10px}.product-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:#f1f4fb}.profit{font-weight:800;color:var(--green)}.pill{display:inline-flex;align-items:center;gap:5px;background:#eaf8f0;color:#258457;padding:6px 9px;border-radius:7px;font-size:10px;font-weight:800}.pill:before{content:"";width:5px;height:5px;background:currentColor;border-radius:50%}.mini-bar{height:5px;width:75px;background:#eef1f6;border-radius:9px;overflow:hidden;margin-top:5px}.mini-bar span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#4776e6,#29b9a6)}.table-note{font-size:11px;color:#8a95a7;margin-top:13px;display:flex;justify-content:space-between;gap:10px}.insight{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:11px;background:linear-gradient(110deg,#f1f5ff,#f1fbf9);border:1px solid #e6edfa;margin-top:14px}.insight-icon{font-size:18px}.insight strong{display:block;font-size:11px;margin-bottom:4px}.insight p{margin:0;font-size:11px;line-height:1.5;color:#718096}.footer{display:flex;justify-content:space-between;gap:12px;color:#9aa4b3;font-size:10px;padding:7px 2px 0}.footer strong{color:#738096}.empty-state{color:#97a2b3;font-size:11px}.mobile-menu{display:none}
-@media(max-width:1200px){.layout{grid-template-columns:210px minmax(0,1fr)}.main{padding:22px}.kpi-grid{gap:12px}.kpi{padding:17px}.kpi-value{font-size:25px}.row{grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr)}}
-@media(max-width:950px){.layout{grid-template-columns:1fr}.sidebar{display:none}.main{padding:18px}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.row,.row.equal{grid-template-columns:1fr}.topbar{height:62px;padding:0 18px}.layout{min-height:calc(100vh - 62px)}.donut-layout{grid-template-columns:minmax(140px,.9fr) minmax(150px,1fr)}}
-@media(max-width:520px){.main{padding:14px}.page-head h1{font-size:23px}.kpi-grid{gap:10px}.kpi{padding:14px;min-height:143px}.kpi-value{font-size:23px}.kpi-icon{width:34px;height:34px}.panel{padding:15px}.donut-layout{grid-template-columns:1fr}.donut-canvas{height:190px}.legend-list{display:grid;grid-template-columns:1fr 1fr}.filters{width:100%}.filters>*{flex:1}.date-pill{text-align:center}.user-label{display:none}.top-actions{gap:7px}}
+  :root {
+    --navy: #172238;
+    --navy2: #253651;
+    --ink: #1c2a40;
+    --muted: #758197;
+    --line: #e5e9f0;
+    --bg: #f3f5f9;
+    --white: #fff;
+    --blue: #4776e6;
+    --teal: #20b7a4;
+    --purple: #8b70e8;
+    --orange: #f4a64b;
+    --red: #e96b75;
+    --green: #249b68;
+    --shadow: 0 8px 26px rgba(24, 39, 66, .055)
+  }
+
+  * {
+    box-sizing: border-box
+  }
+
+  button {
+    font: inherit
+  }
+
+  .manager-dashboard {
+    padding: 19px 22px 12px;
+    min-width: 0;
+    min-height: 0;
+    max-width: 1700px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    overflow: hidden
+  }
+
+  .page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap
+  }
+
+  .eyebrow {
+    color: var(--blue);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 5px
+  }
+
+  .page-head h1 {
+    font-size: 24px;
+    letter-spacing: -.7px;
+    margin: 0 0 4px;
+    font-weight: 800
+  }
+
+  .subhead {
+    color: var(--muted);
+    font-size: 12px
+  }
+
+  .date-pill {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 9px 12px;
+    color: #4b5870;
+    font-size: 11px;
+    font-weight: 650;
+    white-space: nowrap
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    flex-shrink: 0
+  }
+
+  .kpi {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e9edf3;
+    border-radius: 13px;
+    padding: 14px 15px 12px;
+    box-shadow: var(--shadow);
+    min-height: 112px
+  }
+
+  .kpi:after {
+    content: "";
+    position: absolute;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    right: -30px;
+    top: -38px;
+    background: var(--tint);
+    opacity: .72
+  }
+
+  .kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    position: relative;
+    z-index: 1
+  }
+
+  .kpi-label {
+    color: #6e7a8f;
+    font-size: 11px;
+    font-weight: 700
+  }
+
+  .kpi-icon {
+    width: 31px;
+    height: 31px;
+    flex: 0 0 31px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    background: var(--tint);
+    color: var(--accent)
+  }
+
+  .kpi-value {
+    font-size: 24px;
+    letter-spacing: -.7px;
+    font-weight: 850;
+    margin: 10px 0 3px;
+    position: relative;
+    z-index: 1;
+    white-space: nowrap
+  }
+
+  .kpi-foot {
+    font-size: 10px;
+    color: #8290a3;
+    position: relative;
+    z-index: 1
+  }
+
+  .charts-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    gap: 13px;
+    flex: 1;
+    min-height: 0
+  }
+
+  .panel {
+    background: #fff;
+    border: 1px solid #e8ecf2;
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 16px 17px 13px;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-shrink: 0
+  }
+
+  .panel-title {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -.2px;
+    margin: 0 0 4px
+  }
+
+  .panel-sub {
+    font-size: 10px;
+    color: #8a95a7
+  }
+
+  .panel-tag {
+    border-radius: 8px;
+    padding: 6px 8px;
+    background: #f2f5fb;
+    color: #61718a;
+    font-size: 9px;
+    font-weight: 800;
+    white-space: nowrap
+  }
+
+  .chart-area {
+    position: relative;
+    flex: 1;
+    min-height: 140px
+  }
+
+  .donut-layout {
+    display: grid;
+    grid-template-columns: minmax(130px, .95fr) minmax(145px, 1.05fr);
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-height: 0
+  }
+
+  .donut-canvas {
+    height: 100%;
+    min-height: 150px;
+    max-height: 260px;
+    position: relative
+  }
+
+  .legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 100%;
+    overflow: auto
+  }
+
+  .legend-row {
+    display: grid;
+    grid-template-columns: 9px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 7px;
+    font-size: 10px
+  }
+
+  .legend-dot {
+    height: 8px;
+    width: 8px;
+    border-radius: 3px;
+    margin-top: 3px
+  }
+
+  .legend-name {
+    color: #68758a;
+    overflow-wrap: anywhere
+  }
+
+  .legend-value {
+    font-weight: 800;
+    color: #28364d;
+    white-space: nowrap
+  }
+
+  .legend-detail {
+    color: #9aa4b3;
+    font-size: 9px;
+    margin-top: 2px;
+    line-height: 1.4
+  }
+
+  .metric-switch {
+    display: flex;
+    gap: 3px;
+    background: #f2f4f8;
+    border-radius: 8px;
+    padding: 3px;
+    flex-shrink: 0
+  }
+
+  .metric-switch button {
+    border: 0;
+    background: transparent;
+    border-radius: 6px;
+    padding: 6px 8px;
+    color: #778399;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer
+  }
+
+  .metric-switch button.active {
+    background: white;
+    color: #2b3c58;
+    box-shadow: 0 2px 5px #1b2c4610
+  }
+
+  .table-note {
+    font-size: 10px;
+    color: #8a95a7;
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0
+  }
+
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #9aa4b3;
+    font-size: 9px;
+    padding: 0 2px;
+    flex-shrink: 0
+  }
+
+  .footer strong {
+    color: #738096
+  }
+
+  .empty-state {
+    color: #97a2b3;
+    font-size: 11px
+  }
+
+  .empty-message {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    color: #8793a7;
+    font-size: 12px;
+    padding: 20px
+  }
+
+  @media(min-width:1500px) {
+    .manager-dashboard {
+      padding: 22px 27px 14px;
+      gap: 15px
+    }
+
+    .kpi {
+      min-height: 120px;
+      padding: 16px 17px
+    }
+
+    .kpi-value {
+      font-size: 27px
+    }
+
+    .charts-row {
+      gap: 16px
+    }
+
+    .panel {
+      padding: 18px 20px 14px
+    }
+  }
+
+  @media(max-width:1050px) {
+    .manager-dashboard {
+      padding: 15px;
+      overflow: auto
+    }
+
+    .kpi-grid {
+      gap: 8px
+    }
+
+    .kpi {
+      padding: 12px 10px;
+      min-height: 100px
+    }
+
+    .kpi-value {
+      font-size: 20px
+    }
+
+    .charts-row {
+      min-height: 340px
+    }
+  }
+
+  @media(max-width:760px) {
+    .manager-dashboard {
+      overflow: visible
+    }
+
+    .kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .charts-row {
+      grid-template-columns: 1fr
+    }
+
+    .panel {
+      min-height: 300px
+    }
+
+    .page-head h1 {
+      font-size: 22px
+    }
+
+    .kpi-grid .kpi:last-child {
+      grid-column: span 2
+    }
+  }
+
+  @media(max-height:700px) and (min-width:761px) {
+    .manager-dashboard {
+      padding-top: 12px;
+      gap: 9px
+    }
+
+    .page-head h1 {
+      font-size: 21px
+    }
+
+    .kpi {
+      min-height: 96px;
+      padding: 10px 12px
+    }
+
+    .kpi-value {
+      font-size: 21px;
+      margin: 7px 0 2px
+    }
+
+    .panel {
+      padding: 12px
+    }
+
+    .panel-head {
+      margin-bottom: 6px
+    }
+
+    .donut-layout {
+      grid-template-columns: minmax(110px, .85fr) minmax(130px, 1.15fr)
+    }
+  }
+
+  /* Fit the dashboard inside the shared base layout instead of allowing chart panels to grow the page. */
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    overflow: hidden;
+  }
+
+  .main-content {
+    height: calc(100vh - 64px);
+    min-height: 0 !important;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 18px !important;
+  }
+
+  .manager-dashboard {
+    width: 100%;
+    height: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    overflow: hidden;
+    margin: 0 auto;
+  }
+
+  .charts-row {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .panel,
+  .chart-area,
+  .donut-layout {
+    min-height: 0;
+  }
+
+  .chart-area {
+    height: 0;
+  }
+
+  .donut-canvas {
+    height: 100%;
+    min-height: 0;
+  }
+
+  @media (min-width:1500px) {
+    .main-content {
+      padding: 16px 22px !important;
+    }
+  }
+
+  @media(max-width:1050px) and (min-width:761px) {
+    .main-content {
+      padding: 12px !important;
+    }
+
+    .manager-dashboard {
+      gap: 9px;
+    }
+
+    .kpi-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .kpi {
+      min-height: 90px;
+      padding: 10px;
+    }
+
+    .kpi-value {
+      font-size: 19px;
+    }
+  }
+
+  @media(max-width:760px) {
+
+    html,
+    body {
+      height: auto;
+    }
+
+    body {
+      overflow: auto;
+    }
+
+    .main-content {
+      height: auto;
+      min-height: calc(100vh - 64px) !important;
+      overflow: visible;
+      display: block;
+      padding: 15px !important;
+    }
+
+    .manager-dashboard {
+      height: auto;
+      min-height: 0;
+      overflow: visible;
+    }
+
+    .kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .charts-row {
+      grid-template-columns: 1fr;
+      min-height: 0;
+      flex: none;
+    }
+
+    .panel {
+      min-height: 300px;
+    }
+
+    .chart-area {
+      height: 220px;
+      min-height: 220px;
+    }
+
+    .donut-layout {
+      min-height: 220px;
+    }
+
+    .donut-canvas {
+      height: 220px;
+      min-height: 220px;
+    }
+
+    .page-head h1 {
+      font-size: 22px;
+    }
+
+    .kpi-grid .kpi:last-child {
+      grid-column: span 2;
+    }
+  }
 </style>
-</head>
-<body>
-<header class="topbar"><div class="brand"><div class="brand-mark">▦</div>InventoryPro</div><div class="top-actions"><span class="user-label">Retail Analytics · Bhopal</span><div class="avatar">AP</div></div></header>
-<div class="layout">
-<aside class="sidebar">
-  <div><div class="nav-group-label">MAIN MENU</div><a class="nav-item" href="#"><span class="ico">⌂</span>Dashboard</a><a class="nav-item" href="#"><span class="ico">♧</span>Suppliers</a><a class="nav-item" href="#"><span class="ico">🛒</span>Billing</a></div>
-  <div><div class="nav-group-label">INVENTORY</div><a class="nav-item" href="#"><span class="ico">▥</span>Stock Management</a><a class="nav-item" href="#"><span class="ico">▣</span>Purchase Orders</a><a class="nav-item" href="#"><span class="ico">▤</span>Sales Orders</a></div>
-  <div><div class="nav-group-label">MANAGEMENT</div><a class="nav-item" href="#"><span class="ico">♙</span>Attendance</a><a class="nav-item active" href="#"><span class="ico">⌁</span>Reports & Analytics</a><a class="nav-item" href="#"><span class="ico">⚙</span>Settings</a></div>
-  <div class="sidebar-bottom">InventoryPro Analytics<br>Demo dashboard · 2026</div>
-</aside>
-<main class="main">
-  <section class="page-head"><div><div class="eyebrow">Business overview</div><h1>Dashboard & Analytics</h1><div class="subhead">Track sales, product movement and team performance at a glance.</div></div><div class="filters"><div class="select-wrap"><select id="period"><option value="today">Today</option><option value="7days" selected>Last 7 days</option><option value="month">This month</option></select></div><div class="date-pill">📅 &nbsp;<span id="dateLabel">07 Dec – 13 Dec 2026</span></div><button class="btn" id="refreshBtn">↻ &nbsp; Refresh</button></div></section>
+{% endblock %}
+
+{% block content %}
+<div class="manager-dashboard">
+  <section class="page-head">
+    <div>
+      <div class="eyebrow">Outlet overview</div>
+      <h1>Manager Dashboard</h1>
+      <div class="subhead">Today's sales, product movement and salesman performance at your outlet.</div>
+    </div>
+    <div class="date-pill">
+    📅 &nbsp;{% now "l, d M Y" %}
+</div>
+  </section>
   <section class="kpi-grid">
-    <article class="kpi" style="--tint:#e9efff;--accent:#4776e6"><div class="kpi-top"><span class="kpi-label">Total Sales</span><span class="kpi-icon">₹</span></div><div class="kpi-value" id="totalSales">₹ 48,650</div><div class="kpi-foot"><strong>↗ 12.8%</strong> <span class="neutral">vs previous period</span></div></article>
-    <article class="kpi" style="--tint:#e2f8f1;--accent:#1a9d80"><div class="kpi-top"><span class="kpi-label">Total Bills</span><span class="kpi-icon">▤</span></div><div class="kpi-value" id="totalBills">186</div><div class="kpi-foot"><strong>↗ 8.4%</strong> <span class="neutral">vs previous period</span></div></article>
-    <article class="kpi" style="--tint:#f0eaff;--accent:#8867d9"><div class="kpi-top"><span class="kpi-label">Average Order Value</span><span class="kpi-icon">◈</span></div><div class="kpi-value" id="avgOrder">₹ 261.56</div><div class="kpi-foot"><strong>↗ 3.2%</strong> <span class="neutral">average per bill</span></div></article>
-    <article class="kpi" style="--tint:#fff0df;--accent:#dc8b2f"><div class="kpi-top"><span class="kpi-label">Units Sold</span><span class="kpi-icon">▦</span></div><div class="kpi-value" id="unitsSold">1,248</div><div class="kpi-foot"><strong>↗ 10.6%</strong> <span class="neutral">individual items sold</span></div></article>
+    <article class="kpi" style="--tint:#e9efff;--accent:#4776e6">
+      <div class="kpi-top"><span class="kpi-label">Total Sales</span><span class="kpi-icon">₹</span></div>
+      <div class="kpi-value">₹{{ sales_summary.total_sales|default:0|floatformat:2 }}</div>
+      <div class="kpi-foot">Completed bills today</div>
+    </article>
+    <article class="kpi" style="--tint:#e2f8f1;--accent:#1a9d80">
+      <div class="kpi-top"><span class="kpi-label">Total Bills</span><span class="kpi-icon">▤</span></div>
+      <div class="kpi-value">{{ sales_summary.total_bills|default:0 }}</div>
+      <div class="kpi-foot">Completed transactions</div>
+    </article>
+    <article class="kpi" style="--tint:#f0eaff;--accent:#8867d9">
+      <div class="kpi-top"><span class="kpi-label">Average Order Value</span><span class="kpi-icon">◈</span></div>
+      <div class="kpi-value">₹{{ sales_summary.aov|default:0|floatformat:2 }}</div>
+      <div class="kpi-foot">Average value per bill</div>
+    </article>
+    <article class="kpi" style="--tint:#fff0df;--accent:#dc8b2f">
+      <div class="kpi-top"><span class="kpi-label">Units Sold</span><span class="kpi-icon">▦</span></div>
+      <div class="kpi-value">{{ sales_summary.total_product_qty_sold|default:0 }}</div>
+      <div class="kpi-foot">Individual items sold today</div>
+    </article>
+    <article class="kpi" style="--tint:#e5f7ed;--accent:#249b68">
+      <div class="kpi-top"><span class="kpi-label">Total Employees</span><span class="kpi-icon">♙</span></div>
+      <div class="kpi-value">{{ total_employee|default:0 }}</div>
+      <div class="kpi-foot">Active employees at outlet</div>
+    </article>
   </section>
-  <section class="row">
-    <article class="panel"><div class="panel-head"><div><h2 class="panel-title">Salesman Performance</h2><div class="panel-sub">Compare team members by total units sold, not sales value</div></div><span class="panel-tag">TEAM OVERVIEW</span></div><div class="chart-area"><canvas id="salesmanChart" aria-label="Quantity sold by salesman"></canvas></div><div class="insight"><span class="insight-icon">✦</span><div><strong id="salesmanInsightTitle">Top performer: Rahul Verma</strong><p id="salesmanInsight">Rahul sold the most units in this period. Use the table below to compare quantities and bills.</p></div></div></article>
-    <article class="panel"><div class="panel-head"><div><h2 class="panel-title">Payment Breakdown</h2><div class="panel-sub">How customers paid · share of total sales</div></div><span class="panel-tag">PAYMENT MIX</span></div><div class="donut-layout"><div class="donut-canvas"><canvas id="paymentChart" aria-label="Payment method sales distribution"></canvas></div><div class="legend-list" id="paymentLegend"></div></div><div class="table-note"><span>All supported payment methods</span><strong id="paymentTotal">₹48,650 total</strong></div></article>
+  <section class="charts-row">
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Top 3 Selling Products</h2>
+          <div class="panel-sub">Switch between units sold and gross profit for today's completed sales.</div>
+        </div>
+        <div class="metric-switch" id="productMetric"><button type="button" class="active"
+            data-metric="quantity">Quantity</button><button type="button" data-metric="profit">Gross Profit</button>
+        </div>
+      </div>
+      <div class="chart-area"><canvas id="productsChart"
+          aria-label="Top three selling products by quantity or gross profit"></canvas>
+        <div id="productsEmpty" class="empty-message" hidden>No product sales recorded today.</div>
+      </div>
+      <div class="table-note"><span>Gross profit = (selling price − product cost) × quantity</span><strong>Top 3
+          products</strong></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Salesman Performance</h2>
+          <div class="panel-sub">Sales contribution from all salesmen in this outlet.</div>
+        </div><span class="panel-tag">OUTLET TEAM</span>
+      </div>
+      <div class="donut-layout">
+        <div class="donut-canvas"><canvas id="salesmanChart" aria-label="Sales contribution by salesman"></canvas>
+          <div id="salesmanEmpty" class="empty-message" hidden>No completed sales recorded today.</div>
+        </div>
+        <div class="legend-list" id="salesmanLegend"></div>
+      </div>
+      <div class="table-note"><span>Each legend item shows sales and bills</span><strong id="salesmanCount">{{
+          salesman_performance|length }} salesmen</strong></div>
+    </article>
   </section>
-  <section class="row equal">
-    <article class="panel"><div class="panel-head"><div><h2 class="panel-title">Top 3 Selling Products</h2><div class="panel-sub">Ranked by quantity sold · stationery essentials</div></div><div class="metric-switch" id="productMetric"><button class="active" data-metric="quantity">Quantity</button><button data-metric="profit">Profit</button></div></div><div class="chart-area small"><canvas id="productsChart" aria-label="Top three selling stationery products"></canvas></div><div class="table-note"><span>Profit = (selling price − cost price) × quantity</span><strong>Top 3 products</strong></div></article>
-    <article class="panel"><div class="panel-head"><div><h2 class="panel-title">Salesman Gross Profit</h2><div class="panel-sub">Profit contribution by employee · ₹ INR</div></div><span class="panel-tag">GROSS PROFIT</span></div><div class="chart-area small"><canvas id="profitChart" aria-label="Gross profit by salesman"></canvas></div><div class="table-note"><span>Based on item-level cost and selling price</span><strong style="color:#249b68">Gross profit</strong></div></article>
-  </section>
-  <section class="row equal">
-    <article class="panel"><div class="panel-head"><div><h2 class="panel-title">Salesman Quantity Report</h2><div class="panel-sub">Detailed comparison by units sold and bills generated</div></div><span class="panel-tag">BY QUANTITY</span></div><div class="table-wrap"><table><thead><tr><th>Salesman</th><th>Units sold</th><th>Bills</th><th>Avg. units/bill</th></tr></thead><tbody id="salesmanTable"></tbody></table></div><div class="table-note"><span>Sorted by units sold, highest first</span><span>Demo data</span></div></article>
-    <article class="panel"><div class="panel-head"><div><h2 class="panel-title">Top Products Detail</h2><div class="panel-sub">Quantity sold and total profit generated</div></div><span class="panel-tag">PRODUCT RANKING</span></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Qty sold</th><th>Total profit</th></tr></thead><tbody id="productsTable"></tbody></table></div><div class="table-note"><span>Ranked by quantity, not revenue or profit</span><span>Demo data</span></div></article>
-  </section>
-  <div class="footer"><span>InventoryPro <strong>· Retail inventory intelligence</strong></span><span>All figures are hardcoded demo data · ₹ Indian Rupees</span></div>
-</main></div>
+  <div class="footer"><span>InventoryPro <strong>· Outlet-level retail analytics</strong></span><span>Figures fetched
+      from the database · ₹ Indian Rupees</span></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<!-- Django-rendered data is kept in HTML attributes so JavaScript editors do not flag template tags as invalid JS. -->
+<div id="dashboard-data" hidden aria-hidden="true">
+  <div id="products-profit-data">
+    {% for product in top_3_products_by_gross_profit %}
+    <div class="product-profit" data-name="{{ product.product__name|default:'Product' }}"
+      data-quantity="{{ product.total_quantity|default:0 }}" data-profit="{{ product.total_gross_profit|default:0 }}"
+      data-revenue="{{ product.total_revenue_by_product|default:0 }}"></div>
+    {% endfor %}
+  </div>
+  <div id="products-quantity-data">
+    {% for product in top_3_sold_product_by_qty %}
+    <div class="product-quantity" data-name="{{ product.product__name|default:'Product' }}"
+      data-quantity="{{ product.total_quantity|default:0 }}"></div>
+    {% endfor %}
+  </div>
+  <div id="salesmen-data">
+    {% for person in salesman_performance %}
+    <div class="salesman-data" data-name="{{ person.salesman_name|default:'Salesman' }}"
+      data-sales="{{ person.total_sales|default:0 }}" data-bills="{{ person.total_bills|default:0 }}"></div>
+    {% endfor %}
+  </div>
+</div>
 <script>
-const datasets={
- today:{sales:7850,bills:31,units:202,salesmen:[{name:'Rahul Verma',qty:54,bills:8,profit:980},{name:'Priya Sharma',qty:46,bills:7,profit:840},{name:'Aman Patel',qty:39,bills:6,profit:690},{name:'Neha Singh',qty:34,bills:5,profit:610}],products:[{name:'Classmate Notebook',qty:52,profit:780,icon:'📒',color:'#4776e6'},{name:'Reynolds Blue Pen',qty:46,profit:368,icon:'🖊️',color:'#20b7a4'},{name:'Apsara Pencil Pack',qty:32,profit:256,icon:'✏️',color:'#f4a64b'}],payments:[['UPI',4250,'#4776e6'],['Cash',2050,'#20b7a4'],['Debit/Credit Card',1150,'#f4a64b'],['Other',400,'#a58bea']]},
- '7days':{sales:48650,bills:186,units:1248,salesmen:[{name:'Rahul Verma',qty:286,bills:42,profit:4280},{name:'Priya Sharma',qty:254,bills:38,profit:3860},{name:'Aman Patel',qty:221,bills:34,profit:3210},{name:'Neha Singh',qty:198,bills:31,profit:2890},{name:'Vikram Yadav',qty:163,bills:24,profit:2340}],products:[{name:'Classmate Notebook',qty:248,profit:3720,icon:'📒',color:'#4776e6'},{name:'Reynolds Blue Pen',qty:216,profit:1728,icon:'🖊️',color:'#20b7a4'},{name:'Apsara Pencil Pack',qty:174,profit:1392,icon:'✏️',color:'#f4a64b'}],payments:[['UPI',25750,'#4776e6'],['Cash',12400,'#20b7a4'],['Debit/Credit Card',7850,'#f4a64b'],['Other',2650,'#a58bea']]},
- month:{sales:182450,bills:704,units:4920,salesmen:[{name:'Rahul Verma',qty:1086,bills:158,profit:16290},{name:'Priya Sharma',qty:1002,bills:149,profit:15120},{name:'Aman Patel',qty:884,bills:132,profit:12980},{name:'Neha Singh',qty:812,bills:121,profit:11860},{name:'Vikram Yadav',qty:693,bills:98,profit:10240}],products:[{name:'Classmate Notebook',qty:986,profit:14790,icon:'📒',color:'#4776e6'},{name:'Reynolds Blue Pen',qty:824,profit:6592,icon:'🖊️',color:'#20b7a4'},{name:'Apsara Pencil Pack',qty:692,profit:5536,icon:'✏️',color:'#f4a64b'}],payments:[['UPI',96300,'#4776e6'],['Cash',45200,'#20b7a4'],['Debit/Credit Card',30250,'#f4a64b'],['Other',10700,'#a58bea']]}}
-let current='7days',productMetric='quantity',charts={};const inr=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:0});const fmt=n=>Number(n).toLocaleString('en-IN');
-function chartBase(){return{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#172238',padding:11,cornerRadius:9,titleFont:{size:11,weight:'bold'},bodyFont:{size:11},displayColors:true}},animation:{duration:550}}}
-function makeChart(id,type,data,options){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),{type,data,options});return charts[id]}
-function render(){const d=datasets[current];document.getElementById('totalSales').textContent=inr(d.sales);document.getElementById('totalBills').textContent=fmt(d.bills);document.getElementById('avgOrder').textContent='₹ '+(d.sales/d.bills).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});document.getElementById('unitsSold').textContent=fmt(d.units);document.getElementById('paymentTotal').textContent=inr(d.sales)+' total';document.getElementById('dateLabel').textContent=current==='today'?'13 Dec 2026':current==='month'?'01 Dec – 13 Dec 2026':'07 Dec – 13 Dec 2026';
-const sm=[...d.salesmen].sort((a,b)=>b.qty-a.qty);document.getElementById('salesmanInsightTitle').textContent='Top performer: '+sm[0].name;document.getElementById('salesmanInsight').textContent=sm[0].name+' sold '+fmt(sm[0].qty)+' units in this period, leading the team by quantity sold.';
-makeChart('salesmanChart','bar',{labels:sm.map(x=>x.name),datasets:[{data:sm.map(x=>x.qty),backgroundColor:sm.map((_,i)=>i===0?'#4776e6':'#a9bdf4'),borderRadius:7,borderSkipped:false,barThickness:23}]},{...chartBase(),indexAxis:'y',scales:{x:{beginAtZero:true,grid:{color:'#edf0f5'},border:{display:false},ticks:{color:'#8994a6',font:{size:10}}},y:{grid:{display:false},border:{display:false},ticks:{color:'#536178',font:{size:11,weight:'600'}}}}});
-makeChart('paymentChart','doughnut',{labels:d.payments.map(p=>p[0]),datasets:[{data:d.payments.map(p=>p[1]),backgroundColor:d.payments.map(p=>p[2]),borderColor:'#fff',borderWidth:4,hoverOffset:7,spacing:2}]},{...chartBase(),cutout:'70%',plugins:{...chartBase().plugins,tooltip:{...chartBase().plugins.tooltip,callbacks:{label:ctx=>' '+ctx.label+': '+inr(ctx.raw)}}}});
-const total=d.payments.reduce((s,p)=>s+p[1],0);document.getElementById('paymentLegend').innerHTML=d.payments.map(p=>`<div class="legend-row"><span class="legend-dot" style="background:${p[2]}"></span><div><div class="legend-name">${p[0]}</div><div class="legend-percent">${(p[1]/total*100).toFixed(1)}% of sales</div></div><div class="legend-value">${inr(p[1])}</div></div>`).join('');
-renderProducts(d);makeChart('profitChart','bar',{labels:sm.map(x=>x.name.split(' ')[0]),datasets:[{data:sm.map(x=>x.profit),backgroundColor:['#20b7a4','#8bd9cb','#a9e5dc','#c5eee7','#d9f5ef'],borderRadius:7,borderSkipped:false,barThickness:23}]},{...chartBase(),scales:{x:{grid:{display:false},border:{display:false},ticks:{color:'#758197',font:{size:10}}},y:{beginAtZero:true,grid:{color:'#edf0f5'},border:{display:false},ticks:{color:'#8994a6',font:{size:10},callback:v=>'₹'+(v>=1000?(v/1000)+'k':v)}}}});
-document.getElementById('salesmanTable').innerHTML=sm.map((x,i)=>`<tr><td><div class="person"><span class="person-avatar">${x.name.split(' ').map(s=>s[0]).join('')}</span>${x.name}</div></td><td><span class="quantity">${fmt(x.qty)}</span><div class="mini-bar"><span style="width:${x.qty/sm[0].qty*100}%"></span></div></td><td>${x.bills}</td><td>${(x.qty/x.bills).toFixed(1)}</td></tr>`).join('');document.getElementById('productsTable').innerHTML=[...d.products].sort((a,b)=>b.qty-a.qty).map((p,i)=>`<tr><td><div class="product-cell"><span class="rank">${i+1}</span><span class="product-icon">${p.icon}</span><span style="font-weight:750;color:#344259">${p.name}</span></div></td><td><span class="quantity">${fmt(p.qty)}</span></td><td><span class="profit">${inr(p.profit)}</span></td></tr>`).join('')}
-function renderProducts(d){const ps=[...d.products].sort((a,b)=>b.qty-a.qty);const values=ps.map(p=>p[productMetric]);makeChart('productsChart','bar',{labels:ps.map(p=>p.name),datasets:[{data:values,backgroundColor:ps.map(p=>p.color),borderRadius:7,borderSkipped:false,barThickness:25}]},{...chartBase(),indexAxis:'y',scales:{x:{beginAtZero:true,grid:{color:'#edf0f5'},border:{display:false},ticks:{color:'#8994a6',font:{size:10},callback:v=>productMetric==='profit'?'₹'+v:v}},y:{grid:{display:false},border:{display:false},ticks:{color:'#536178',font:{size:10,weight:'600'}}}},plugins:{...chartBase().plugins,tooltip:{...chartBase().plugins.tooltip,callbacks:{label:ctx=>productMetric==='profit'?' Profit: '+inr(ctx.raw):' Quantity sold: '+fmt(ctx.raw)}}}})}
-document.getElementById('period').addEventListener('change',e=>{current=e.target.value;render()});document.getElementById('refreshBtn').addEventListener('click',()=>{render();const b=document.getElementById('refreshBtn');b.textContent='✓ Updated';setTimeout(()=>b.innerHTML='↻ &nbsp; Refresh',900)});document.querySelectorAll('#productMetric button').forEach(b=>b.addEventListener('click',()=>{productMetric=b.dataset.metric;document.querySelectorAll('#productMetric button').forEach(x=>x.classList.toggle('active',x===b));renderProducts(datasets[current])}));render();
+  const money = value => '₹' + Number(value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const number = value => Number(value || 0).toLocaleString('en-IN');
+  const chartColors = ['#4776e6', '#20b7a4', '#f4a64b', '#8b70e8', '#e96b75', '#53a7d8', '#78bd78', '#d58bb8'];
+  const readRows = (selector, mapper) => Array.from(document.querySelectorAll(selector), mapper);
+  const productsByProfit = readRows('#products-profit-data .product-profit', el => ({
+    name: el.dataset.name || 'Product',
+    quantity: Number(el.dataset.quantity || 0),
+    profit: Number(el.dataset.profit || 0),
+    revenue: Number(el.dataset.revenue || 0)
+  }));
+  const productsByQuantity = readRows('#products-quantity-data .product-quantity', el => ({
+    name: el.dataset.name || 'Product',
+    quantity: Number(el.dataset.quantity || 0)
+  }));
+  const salesmen = readRows('#salesmen-data .salesman-data', el => ({
+    name: el.dataset.name || 'Salesman',
+    sales: Number(el.dataset.sales || 0),
+    bills: Number(el.dataset.bills || 0)
+  }));
+  const chartDefaults = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#172238', padding: 10, cornerRadius: 8, titleFont: { size: 11, weight: 'bold' }, bodyFont: { size: 11 } } }, animation: { duration: 350 } };
+  let productMetric = 'quantity';
+  let productsChart = null;
+  let salesmanChart = null;
+  function shortenProductName(name, maxLength = 20) {
+    const cleanName = String(name || 'Product').trim();
+    return cleanName.length > maxLength ? cleanName.slice(0, maxLength - 1).trimEnd() + '…' : cleanName;
+  }
+  function renderProducts() {
+    const source = productMetric === 'profit' ? productsByProfit : productsByQuantity;
+    const list = [...source].sort((a, b) => productMetric === 'profit' ? b.profit - a.profit : b.quantity - a.quantity).slice(0, 3);
+    const canvas = document.getElementById('productsChart');
+    document.getElementById('productsEmpty').hidden = list.length > 0;
+    canvas.style.display = list.length ? 'block' : 'none';
+    if (productsChart) productsChart.destroy();
+    if (!list.length) return;
+    productsChart = new Chart(canvas, {
+      type: 'bar',
+      data: {
+        // Keep the label column compact and consistent, regardless of the actual product name length.
+        labels: list.map(p => shortenProductName(p.name, 15)),
+        datasets: [{ data: list.map(p => productMetric === 'profit' ? p.profit : p.quantity), backgroundColor: list.map((_, i) => chartColors[i]), borderRadius: 7, borderSkipped: false, barThickness: 24 }]
+      },
+      options: {
+        ...chartDefaults,
+        indexAxis: 'y',
+        scales: {
+          x: { beginAtZero: true, grid: { color: '#edf0f5' }, border: { display: false }, ticks: { color: '#8994a6', font: { size: 10 }, callback: v => productMetric === 'profit' ? '₹' + Number(v).toLocaleString('en-IN') : v } },
+          y: { grid: { display: false }, border: { display: false }, ticks: { color: '#536178', font: { size: 10, weight: '600' }, autoSkip: false } }
+        },
+        plugins: {
+          ...chartDefaults.plugins, tooltip: {
+            ...chartDefaults.plugins.tooltip, callbacks: {
+              title: items => items.length ? (list[items[0].dataIndex]?.name || 'Product') : '',
+              label: ctx => productMetric === 'profit' ? ' Gross profit: ' + money(ctx.raw) : ' Quantity sold: ' + number(ctx.raw)
+            }
+          }
+        }
+      }
+    });
+  }
+  function renderSalesmen() {
+    const list = salesmen.filter(s => s.name && (s.sales || s.bills));
+    const canvas = document.getElementById('salesmanChart');
+    document.getElementById('salesmanEmpty').hidden = list.length > 0;
+    canvas.style.display = list.length ? 'block' : 'none';
+    document.getElementById('salesmanCount').textContent = list.length + (list.length === 1 ? ' salesman' : ' salesmen');
+    document.getElementById('salesmanLegend').innerHTML = list.length ? list.map((s, i) => `<div class="legend-row"><span class="legend-dot" style="background:${chartColors[i % chartColors.length]}"></span><div><div class="legend-name">${escapeHTML(s.name)}</div><div class="legend-detail">${number(s.bills)} bill${s.bills === 1 ? '' : 's'}</div></div><div class="legend-value">${money(s.sales)}</div></div>`).join('') : '<div class="empty-state">No salesman sales data available for today.</div>';
+    if (salesmanChart) salesmanChart.destroy();
+    if (!list.length) return;
+    salesmanChart = new Chart(canvas, { type: 'doughnut', data: { labels: list.map(s => s.name), datasets: [{ data: list.map(s => s.sales), backgroundColor: list.map((_, i) => chartColors[i % chartColors.length]), borderColor: '#fff', borderWidth: 3, hoverOffset: 5, spacing: 2 }] }, options: { ...chartDefaults, cutout: '68%', plugins: { ...chartDefaults.plugins, tooltip: { ...chartDefaults.plugins.tooltip, callbacks: { label: ctx => ' ' + ctx.label + ': ' + money(ctx.raw), afterLabel: ctx => 'Bills: ' + number(list[ctx.dataIndex].bills) } } } } });
+  }
+  function escapeHTML(value) { return String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+  document.querySelectorAll('#productMetric button').forEach(button => button.addEventListener('click', () => { productMetric = button.dataset.metric; document.querySelectorAll('#productMetric button').forEach(item => item.classList.toggle('active', item === button)); renderProducts(); }));
+  renderProducts();
+  renderSalesmen();
 </script>
-</body></html>
+
+{% endblock %}
