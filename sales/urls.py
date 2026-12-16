@@ -9,7 +9,7 @@ urlpatterns = [
 
     # PRODUCT SEARCH
     path('search/', views.search_product, name='search-product'),
-    path("test/", views.manager_dashboard, name='test'),
+    path("dashboard/", views.manager_dashboard, name='manager_dashboard'),
 
     # CHECKOUT
     path('checkout/', views.checkout, name='checkout'),

@@ -8,9 +8,12 @@ from datetime import datetime, time, timedelta
 
 
 def manager_dashboard(request):
-    if request.user.role!='Manager' or request.user.outlet_id==None:
+    if request.user.role not in ['Admin','Manager']:
+        return redirect("login") # if slaesman enter
+
+    if request.user.outlet_id==None and request.user.role == 'Manager':
         return redirect("login")
-    
+
     today = timezone.localdate()
 
     start_date = timezone.make_aware(
