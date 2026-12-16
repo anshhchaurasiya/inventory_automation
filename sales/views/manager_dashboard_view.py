@@ -22,7 +22,6 @@ def manager_dashboard(request):
     )
 
     outlet_id=request.user.outlet_id
-    
     dashboard=ManagerDashboard(outlet_id,start_date,end_date)
     sales_summary=dashboard.get_sales_summary()
     total_employee=dashboard.get_total_employees()
@@ -37,6 +36,5 @@ def manager_dashboard(request):
     "top_3_products_by_gross_profit":top_3_sold_product_by_gross_profit,
     "top_3_sold_product_by_qty":top_3_sold_product_by_qty,
     "salesman_performance":salesman_performance }
-    print(context)
 
     return render(request,"sales/dashboard/manager_dashboard.html" ,context)
