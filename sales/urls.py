@@ -10,6 +10,7 @@ urlpatterns = [
     # PRODUCT SEARCH
     path('search/', views.search_product, name='search-product'),
     path("dashboard/", views.manager_dashboard, name='manager_dashboard'),
+    path("test/", views.admin_dashboard, name='admin_dashboard'),
 
     # CHECKOUT
     path('checkout/', views.checkout, name='checkout'),

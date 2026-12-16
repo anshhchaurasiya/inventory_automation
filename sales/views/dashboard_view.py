@@ -1,4 +1,5 @@
 from sales.sales_services.manager_dashboard_analytics import ManagerDashboard
+from sales.sales_services.admin_dashboard_analytics import AdminDashboardAnalytics
 from django.http import HttpResponse
 from django.shortcuts import redirect,render
 from django.utils import timezone
@@ -41,3 +42,26 @@ def manager_dashboard(request):
     "salesman_performance":salesman_performance }
 
     return render(request,"sales/dashboard/manager_dashboard.html" ,context)
+
+def admin_dashboard(request):
+
+    # Create analytics object
+    analytics = AdminDashboardAnalytics()
+
+    # Collect all analytics results
+    dashboard_data = {
+        "get_total_business_sales":analytics.get_total_business_sales(),
+        "total_outlets": analytics.get_total_outlets(),
+        "total_employees": analytics.get_total_employees(),
+        "daily_sales": analytics.get_daily_sales(),
+        "highest_sales_month": analytics.get_highest_sales_month(),
+        "outlet_wise_sales": analytics.get_outlet_wise_sales(),
+        "top_selling_products": analytics.get_top_selling_products()
+        
+    }
+
+    return render(
+        request,
+        "sales/dashboard/admin_dashboard.html",
+        dashboard_data
+    )
