@@ -1,4 +1,4 @@
-from sales.sales_services.dashboard_analytics import ManagerDashboard
+from sales.sales_services.manager_dashboard_analytics import ManagerDashboard
 from django.http import HttpResponse
 from django.shortcuts import redirect,render
 from django.utils import timezone
