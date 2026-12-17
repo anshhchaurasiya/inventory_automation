@@ -14,6 +14,9 @@ from inventory.models import Outlet
 from authentication.models import CustomUser
 from datetime import timedelta, datetime, time
 from django.utils import timezone
+from django.db.models import Avg, Count, DecimalField, ExpressionWrapper, F, Sum, Value 
+from inventory.models import Product
+
 
 # ==========================================
 # ADMIN DASHBOARD ANALYTICS
@@ -185,7 +188,71 @@ class AdminDashboardAnalytics:
         # Return 0 if no completed purchases exist
         return total_sales or 0
 
+
+# ==========================================
+# 8. ALL OUTLETS DATA 
+# ==========================================
+
     def get_all_outlets(self):
          return Outlet.objects.filter(
                     is_active=True
                 )
+    
+
+# ==========================================
+# 9 GROSS PROFIT OF CURRENT MONTH
+# ==========================================
+
+    def get_top_gross_profit_products(self):
+        return Product.objects.filter(
+            purchaseitem__purchase__status="Completed",
+            purchaseitem__purchase__purchase_date__gte=self.start_date,
+            purchaseitem__purchase__purchase_date__lt=self.end_date
+        ).annotate(
+            total_quantity=Sum(
+                "purchaseitem__quantity"
+            ),
+            total_revenue_by_product=Sum(
+                F("purchaseitem__discounted_price") *
+                F("purchaseitem__quantity")
+            ),
+            total_gross_profit=Sum(
+                ExpressionWrapper(
+                    (
+                        F("purchaseitem__discounted_price") -
+                        F("price")
+                    ) * F("purchaseitem__quantity"),
+                    output_field=DecimalField(
+                        max_digits=12,
+                        decimal_places=2
+                    )
+                )
+            )
+        ).order_by("-total_gross_profit")[:3]
+    
+    def top_three_gross_profit(self):
+        return Product.objects.filter(
+            purchase_items__purchase__status="Completed",
+            purchase_items__purchase__purchase_date__gte=self.start_date,
+            purchase_items__purchase__purchase_date__lt=self.end_date
+        ).annotate(
+            total_quantity=Sum(
+                "purchase_items__quantity"
+            ),
+            total_revenue_by_product=Sum(
+                F("purchase_items__discounted_price") *
+                F("purchase_items__quantity")
+            ),
+            total_gross_profit=Sum(
+                ExpressionWrapper(
+                    (
+                        F("purchase_items__discounted_price") -
+                        F("price")
+                    ) * F("purchase_items__quantity"),
+                    output_field=DecimalField(
+                        max_digits=12,
+                        decimal_places=2
+                    )
+                )
+            )
+        ).order_by("-total_gross_profit")[:3]

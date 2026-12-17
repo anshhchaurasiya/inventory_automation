@@ -68,10 +68,11 @@ def admin_dashboard(request):
         "highest_sales_month": analytics.get_highest_sales_month(),
         "outlet_wise_sales": analytics.get_outlet_wise_sales(),
         "top_selling_products": analytics.get_top_selling_products(),
-        "get_all_outlets":analytics.get_all_outlets()
-        
-    }
-
+        "get_all_outlets":analytics.get_all_outlets(),
+        "top_three_gross_profit":analytics.top_three_gross_profit()
+        }
+    
+    
     return render(
         request,
         "sales/dashboard/admin_dashboard.html",
