@@ -4,6 +4,8 @@ from django.http import HttpResponse
 from django.shortcuts import redirect,render
 from django.utils import timezone
 from datetime import datetime, time, timedelta
+from inventory.models import Outlet
+
 
 
 
@@ -26,6 +28,15 @@ def manager_dashboard(request):
     )
 
     outlet_id=request.user.outlet_id
+    if request.user.role=='Admin':
+        outlet_id=request.GET.get('outlet_id')
+        if outlet_id==None:
+            return redirect('admin_dashboard')
+
+        if not Outlet.objects.filter(id=outlet_id, is_active=True).exists():
+            return redirect('admin_dashboard')
+        
+
     dashboard=ManagerDashboard(outlet_id,start_date,end_date)
     sales_summary=dashboard.get_sales_summary()
     total_employee=dashboard.get_total_employees()
@@ -56,7 +67,8 @@ def admin_dashboard(request):
         "daily_sales": analytics.get_daily_sales(),
         "highest_sales_month": analytics.get_highest_sales_month(),
         "outlet_wise_sales": analytics.get_outlet_wise_sales(),
-        "top_selling_products": analytics.get_top_selling_products()
+        "top_selling_products": analytics.get_top_selling_products(),
+        "get_all_outlets":analytics.get_all_outlets()
         
     }
 

@@ -184,3 +184,8 @@ class AdminDashboardAnalytics:
 
         # Return 0 if no completed purchases exist
         return total_sales or 0
+
+    def get_all_outlets(self):
+         return Outlet.objects.filter(
+                    is_active=True
+                )
