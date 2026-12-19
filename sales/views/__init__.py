@@ -31,6 +31,7 @@ __all__ = [
     "update_cart_item_quantity",
     "delete_cart_item",
     "checkout",
-    "customer_details"
-    "manager_dashboard"
+    "customer_details",
+    "manager_dashboard",
+    "admin_dashboard"
 ]

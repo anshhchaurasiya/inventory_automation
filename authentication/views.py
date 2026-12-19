@@ -35,9 +35,13 @@ def login(request):
         user = authenticate(request, email=email, password=password) 
         if user is not None:
             auth_login(request, user)
-            if request.user.role in ["Manager","Admin"]:
+            if request.user.role == 'Manager':
                 return redirect('manager_dashboard')
-            return redirect('billing-page')
+            elif request.user.role =='Admin':
+                return redirect('admin_dashboard')
+            else:
+                redirect('billing-page')
+        
         else:
             return render(request, 'authentication/login.html',context={"error":"Invalid email or password",
                                                                         "email":email})

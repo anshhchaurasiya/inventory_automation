@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block title %}InventoryPro · Admin Dashboard{% endblock %}
@@ -19,7 +18,7 @@
     --shadow: 0 8px 26px rgba(24,39,66,.055);
 }
 
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 
 .admin-dashboard {
     width: 100%;
@@ -35,12 +34,11 @@
 }
 
 .main-content {
-    height: calc(100vh - 64px);
-    min-height: 0 !important;
+    height: 100vh;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    padding: 14px 18px !important;
+    padding: calc(var(--topbar-height, 64px) + 14px) 18px 14px !important;
 }
 
 .admin-header {
@@ -329,7 +327,7 @@
 .admin-footer strong { color: #738096; }
 
 @media (min-width: 1500px) {
-    .main-content { padding: 16px 22px !important; }
+    .main-content { padding: calc(var(--topbar-height, 64px) + 16px) 22px 16px !important; }
     .admin-dashboard { gap: 15px; }
     .kpi { min-height: 120px; padding: 16px 17px; }
     .kpi-value { font-size: 27px; }
@@ -345,7 +343,7 @@
 }
 
 @media (max-width: 1050px) {
-    .main-content { padding: 12px !important; }
+    .main-content { padding: calc(var(--topbar-height, 64px) + 12px) 12px 12px !important; }
     .admin-dashboard { overflow: auto; }
     .kpi-grid { gap: 8px; }
     .kpi { padding: 12px 10px; }
@@ -356,10 +354,10 @@
 @media (max-width: 760px) {
     .main-content {
         height: auto;
-        min-height: calc(100vh - 64px) !important;
+        min-height: 100vh !important;
         overflow: visible;
         display: block;
-        padding: 15px !important;
+        padding: calc(var(--topbar-height, 64px) + 15px) 15px 15px !important;
     }
 
     .admin-dashboard { height: auto; overflow: visible; }
