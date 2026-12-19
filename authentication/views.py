@@ -40,7 +40,7 @@ def login(request):
             elif request.user.role =='Admin':
                 return redirect('admin_dashboard')
             else:
-                redirect('billing-page')
+                return redirect('billing-page')
         
         else:
             return render(request, 'authentication/login.html',context={"error":"Invalid email or password",
