@@ -8,7 +8,6 @@ from sales.models import Purchase
 @login_required()
 def order_history(request):
     outlet_id=request.user.outlet_id
-    print(request.user.id)
     if request.user.role=='Admin':
          order_history=order_history = Purchase.objects.all().order_by("-purchase_date")
          return render(request,"sales/orders_history_page.html",{"order_history":order_history})
