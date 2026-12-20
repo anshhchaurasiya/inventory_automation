@@ -30,12 +30,19 @@ def order_details(request,purchase_id):
         id=purchase_id
     )
         
-    elif request.user.role=="Manager" or request.user.role=="Admin":
-            order_details = get_object_or_404(
-        Purchase.objects.prefetch_related('items__product'),
-        id=purchase_id,
-        outlet_id=request.user.outlet_id
-    )
+    elif request.user.role=="Manager":
+            if request.user.outlet_id:
+                order_details = get_object_or_404(
+            Purchase.objects.prefetch_related('items__product'),
+            id=purchase_id,
+            outlet_id=request.user.outlet_id)
+            else: #show object 404 when manager enter but dont have any outlet id assigned to them
+                order_details = get_object_or_404(
+            Purchase.objects.prefetch_related('items__product'),
+            id=purchase_id,
+            outlet_id=0
+            )
+                
             
     else:
         order_details = get_object_or_404(
