@@ -22,9 +22,13 @@ class ProductView(View):
         name = request.GET.get('name', '').strip()
         sku = request.GET.get('sku', '').strip().upper()
         supplier = request.GET.get('supplier', '').strip()
-
+        if request.user.role =='Admin':
+            outlet_id=1
+        else:
+            outlet_id=request.user.outlet_id
+        
         products = Product.objects.filter(
-            stocks__location_id=request.user.outlet_id
+            stocks__outlet_id=outlet_id
         ).values(
             'id',
             'sku',
