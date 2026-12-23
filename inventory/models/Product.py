@@ -54,8 +54,8 @@ class Product(models.Model):
     def save(self, *args, **kwargs):
 
         if self.MRP is None or self.MRP == 0:
-            self.MRP = self.price + (
-                self.price * self.gst / Decimal('100.00')
+            self.MRP = self.purchase_price + (
+                self.purchase_price * self.gst / Decimal('100.00')
             )
 
         super().save(*args, **kwargs)

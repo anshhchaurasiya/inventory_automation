@@ -2,26 +2,39 @@ from django.core.checks import messages
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views import View
 from inventory import models
-from inventory.models import Product, Category, Supplier, StockMovement
+from inventory.models import Product, Category, Supplier, StockMovement,Stock
 from inventory.serializer import ProductSerializer, AddExistingProductSerializer
+from django.db.models import Prefetch
 
 class ProductView(View):
-    # List products or render add page
+
     def get(self, request):
+
         if request.path.endswith('/add/'):
             categories = Category.objects.all()
             suppliers = Supplier.objects.all()
+
             return render(request, 'inventory/product/product_add.html', {
                 'categories': categories,
                 'suppliers': suppliers
             })
+
         name = request.GET.get('name', '').strip()
         sku = request.GET.get('sku', '').strip().upper()
         supplier = request.GET.get('supplier', '').strip()
 
-        products = Product.objects.select_related(
-            'category', 'supplier'
-        ).all()
+        products = Product.objects.filter(
+            stocks__location_id=request.user.outlet_id
+        ).values(
+            'id',
+            'sku',
+            'name',
+            'category__name',
+            'purchase_price',
+            'gst',
+            'MRP',
+            'stocks__quantity'
+        )
 
         if name:
             products = products.filter(name__icontains=name)
@@ -30,8 +43,7 @@ class ProductView(View):
             products = products.filter(sku__icontains=sku)
 
         if supplier:
-            products = products.filter(supplier__name__icontains=supplier)  
-                    
+            products = products.filter(supplier__name__icontains=supplier)
 
         return render(request, 'inventory/product/product_list.html', {
             'products': products
