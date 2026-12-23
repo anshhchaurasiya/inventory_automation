@@ -1,10 +1,11 @@
 from django.core.checks import messages
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views import View
-from inventory import models
-from inventory.models import Product, Category, Supplier, StockMovement,Stock
+from inventory.models import Product, Category, Supplier, StockMovement,Stock,Outlet
 from inventory.serializer import ProductSerializer, AddExistingProductSerializer
-from django.db.models import Prefetch
+from django.db import transaction
+
+
 
 class ProductView(View):
 
@@ -21,7 +22,6 @@ class ProductView(View):
 
         name = request.GET.get('name', '').strip()
         sku = request.GET.get('sku', '').strip().upper()
-        supplier = request.GET.get('supplier', '').strip()
         if request.user.role =='Admin':
             outlet_id=1
         else:
@@ -45,9 +45,6 @@ class ProductView(View):
 
         if sku:
             products = products.filter(sku__icontains=sku)
-
-        if supplier:
-            products = products.filter(supplier__name__icontains=supplier)
 
         return render(request, 'inventory/product/product_list.html', {
             'products': products
@@ -84,32 +81,43 @@ class ProductView(View):
 
 
 
-# adding existing produuct
+# adding existing product
 def add_existing_product(request):
 
     if request.method == 'POST':
+        if request.user.role == 'Admin':
+            outlet_id = 1
+        else:
+            outlet_id = request.user.outlet_id
 
         data = request.POST
         serializer = AddExistingProductSerializer(data=data)
-        
-        reason = data.get('Reason', 'Initial stock')  
+
+        reason = data.get('Reason', 'Initial stock')
         if reason is None or reason.strip() == '':
-            reason = 'Initial stock'  # Set default reason if empty
+            reason = 'Initial stock'
+
         if serializer.is_valid():
 
             sku = serializer.validated_data['sku']
             quantity = serializer.validated_data['additional_quantity']
 
-            product = Product.objects.get(sku=sku)
-            product.stock_quantity += quantity
-            product.save()
+            with transaction.atomic():
 
-            StockMovement.objects.create(
-            product=product,  # Assuming you want to create a stock movement for the first product
-            movement_type='IN',
-            quantity=quantity,
-            reason=reason
-        )
+                product = Product.objects.get(sku=sku)
+                outlet = Outlet.objects.get(id=outlet_id)
+
+                stock = Stock.objects.filter(product=product, outlet=outlet).first()
+
+                if stock is None:
+                    Stock.objects.create(
+                        product=product,
+                        outlet=outlet,
+                        quantity=quantity
+                    )
+                else:
+                    stock.quantity += quantity
+                    stock.save()
 
             return render(request, 'inventory/product/add_existing_product.html', {
                 'success': f"Successfully added {quantity} items to stock for {product.name}."
