@@ -36,9 +36,11 @@ def login(request):
         if user is not None:
             auth_login(request, user)
             if request.user.role == 'Manager':
-                return redirect('manager_dashboard')
+                # return redirect('manager_dashboard')
+                return redirect('billing-page')
             elif request.user.role =='Admin':
-                return redirect('admin_dashboard')
+                # return redirect('admin_dashboard')
+                return redirect('billing-page')
             else:
                 return redirect('billing-page')
         

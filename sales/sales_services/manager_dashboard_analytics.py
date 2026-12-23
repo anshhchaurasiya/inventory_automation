@@ -10,8 +10,8 @@ class ManagerDashboard:
 
     def __init__(self, outlet_id, start_date, end_date):
         self.outlet_id = outlet_id
-        self.start_date = start_date
-        self.end_date = end_date
+        self.start_date = '2026-12-11 00:00:00+05:30'
+        self.end_date = '2026-12-12 00:00:00+05:30'
 
     def get_purchases(self):
         return Purchase.objects.filter(
