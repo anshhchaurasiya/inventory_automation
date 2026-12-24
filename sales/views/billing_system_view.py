@@ -3,7 +3,7 @@ from django.shortcuts import render
 
 from django.db.models import Q, Sum, F, DecimalField, ExpressionWrapper
 from django.urls import reverse
-from inventory.models import Product
+from inventory.models import Product , Stock
 from sales.serializer import BillSearchCartSerializer
 from sales.serializer import BillAddToCartSerializer, BillCartItemSerializer, BillDiscountedPriceSerializer,BillUpdateCartSerializer,BillDeleteCartSerializer
 from sales.models import Cart, CartItem
@@ -25,19 +25,22 @@ def billing_page(request):
     return render(request, 'sales/billing_system/billing.html')
 
 
-
 @api_view(['GET'])
 def search_product(request):
     search = request.GET.get('search', '').strip()
 
     if not search:
-        return Response([], safe=False)
+        return Response([])
 
     products = Product.objects.filter(
         Q(name__icontains=search) |
         Q(sku__icontains=search) |
-        Q(category__name__icontains=search)
-    )[:10]
+        Q(category__name__icontains=search),
+        stocks__outlet_id=request.user.outlet_id
+    ).annotate(
+        stock_quantity=F('stocks__quantity')
+    ).select_related('category')[:10]
+
     serializer = BillSearchCartSerializer(products, many=True)
     return Response(serializer.data)
 
