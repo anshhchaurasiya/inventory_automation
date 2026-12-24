@@ -49,9 +49,6 @@ def search_product(request):
 # ADD TO CART
 # =====================================================
 
-
-from inventory.models import Product, Stock
-
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def add_to_cart_for_billing(request):
