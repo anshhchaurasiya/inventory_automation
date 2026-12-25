@@ -3,7 +3,7 @@ from django.shortcuts import render
 
 from django.db.models import Q, Sum, F, DecimalField, ExpressionWrapper
 from django.urls import reverse
-from inventory.models import Product
+from inventory.models import Product , Stock
 from sales.serializer import BillSearchCartSerializer
 from sales.serializer import BillAddToCartSerializer, BillCartItemSerializer, BillDiscountedPriceSerializer,BillUpdateCartSerializer,BillDeleteCartSerializer
 from sales.models import Cart, CartItem
@@ -25,19 +25,22 @@ def billing_page(request):
     return render(request, 'sales/billing_system/billing.html')
 
 
-
 @api_view(['GET'])
 def search_product(request):
     search = request.GET.get('search', '').strip()
 
     if not search:
-        return Response([], safe=False)
+        return Response([])
 
     products = Product.objects.filter(
         Q(name__icontains=search) |
         Q(sku__icontains=search) |
-        Q(category__name__icontains=search)
-    )[:10]
+        Q(category__name__icontains=search),
+        stocks__outlet_id=request.user.outlet_id
+    ).annotate(
+        stock_quantity=F('stocks__quantity')
+    ).select_related('category')[:10]
+
     serializer = BillSearchCartSerializer(products, many=True)
     return Response(serializer.data)
 
@@ -46,13 +49,16 @@ def search_product(request):
 # ADD TO CART
 # =====================================================
 
-@login_required
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def add_to_cart_for_billing(request):
-    if request.user.outlet_id==None:
-        return redirect('billing-page')
-        
+
+    if request.user.outlet_id is None:
+        return Response(
+            {"status": "error", "message": "User is not assigned to an outlet"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
     serializer = BillAddToCartSerializer(data=request.data)
 
     if not serializer.is_valid():
@@ -66,34 +72,33 @@ def add_to_cart_for_billing(request):
 
     product_id = serializer.validated_data['product_id']
     quantity = serializer.validated_data['quantity']
+    outlet_id = request.user.outlet_id
 
     with transaction.atomic():
 
-        # Create cart if it does not exist
+        # Get or create cart
         cart, created = Cart.objects.get_or_create(
             user=request.user
         )
 
-        # Lock cart row
-        cart = Cart.objects.select_for_update().get(
-            pk=cart.pk
-        )
+        cart = Cart.objects.select_for_update().get(pk=cart.pk)
 
-        # Lock product row
+        # Get product
         try:
-            product = Product.objects.select_for_update().get(
-                id=product_id
-            )
+            product = Product.objects.get(id=product_id)
         except Product.DoesNotExist:
             return Response(
-                {
-                    "status": "error",
-                    "message": "Product not found"
-                },
+                {"status": "error", "message": "Product not found"},
                 status=status.HTTP_404_NOT_FOUND
             )
 
-        if product.stock_quantity <= 0:
+        # Lock stock for this product and outlet
+        stock = Stock.objects.select_for_update().filter(
+            product=product,
+            outlet_id=outlet_id
+        ).first()
+
+        if stock is None or stock.quantity <= 0:
             return Response(
                 {
                     "status": "error",
@@ -112,12 +117,12 @@ def add_to_cart_for_billing(request):
 
             new_quantity = cart_item.quantity + quantity
 
-            if new_quantity > product.stock_quantity:
+            if new_quantity > stock.quantity:
                 return Response(
                     {
                         "status": "error",
                         "message": "Insufficient stock",
-                        "available_stock": product.stock_quantity,
+                        "available_stock": stock.quantity,
                         "cart_quantity": cart_item.quantity
                     },
                     status=status.HTTP_400_BAD_REQUEST
@@ -128,12 +133,12 @@ def add_to_cart_for_billing(request):
 
         else:
 
-            if quantity > product.stock_quantity:
+            if quantity > stock.quantity:
                 return Response(
                     {
                         "status": "error",
                         "message": "Insufficient stock",
-                        "available_stock": product.stock_quantity
+                        "available_stock": stock.quantity
                     },
                     status=status.HTTP_400_BAD_REQUEST
                 )
@@ -278,11 +283,19 @@ def discounted_price(request):
 def update_cart_item_quantity(request):
 
     serializer = BillUpdateCartSerializer(data=request.data)
-
     serializer.is_valid(raise_exception=True)
 
     cart_item_id = serializer.validated_data['cart_item_id']
     quantity = serializer.validated_data['quantity']
+
+    if request.user.outlet_id is None:
+        return Response(
+            {
+                "status": "error",
+                "message": "User is not assigned to an outlet"
+            },
+            status=status.HTTP_400_BAD_REQUEST
+        )
 
     with transaction.atomic():
 
@@ -301,35 +314,6 @@ def update_cart_item_quantity(request):
             )
 
         # Find cart item
-        cart_item = CartItem.objects.filter(
-            id=cart_item_id,
-            cart=cart
-        ).first()
-
-        if not cart_item:
-            return Response(
-                {
-                    "status": "error",
-                    "message": "Cart item not found"
-                },
-                status=status.HTTP_404_NOT_FOUND
-            )
-
-        # Lock product row
-        product = Product.objects.select_for_update().filter(
-            id=cart_item.product_id
-        ).first()
-
-        if not product:
-            return Response(
-                {
-                    "status": "error",
-                    "message": "Product not found"
-                },
-                status=status.HTTP_404_NOT_FOUND
-            )
-
-        # Lock cart item row
         cart_item = CartItem.objects.select_for_update().filter(
             id=cart_item_id,
             cart=cart
@@ -344,13 +328,28 @@ def update_cart_item_quantity(request):
                 status=status.HTTP_404_NOT_FOUND
             )
 
+        # Lock outlet-specific stock
+        stock = Stock.objects.select_for_update().filter(
+            product_id=cart_item.product_id,
+            outlet_id=request.user.outlet_id
+        ).first()
+
+        if stock is None:
+            return Response(
+                {
+                    "status": "error",
+                    "message": "Product stock not found for your outlet"
+                },
+                status=status.HTTP_404_NOT_FOUND
+            )
+
         # Check available stock
-        if quantity > product.stock_quantity:
+        if quantity > stock.quantity:
             return Response(
                 {
                     "status": "error",
                     "message": "Insufficient stock",
-                    "available_stock": product.stock_quantity,
+                    "available_stock": stock.quantity,
                     "requested_quantity": quantity,
                     "current_cart_quantity": cart_item.quantity
                 },
@@ -359,10 +358,8 @@ def update_cart_item_quantity(request):
 
         # Update quantity
         cart_item.quantity = quantity
-
         cart_item.save(update_fields=['quantity'])
 
-        # Calculate updated amount
         amount = cart_item.quantity * cart_item.discounted_price
 
     return Response(
@@ -370,15 +367,14 @@ def update_cart_item_quantity(request):
             "status": "success",
             "message": "Cart item quantity updated successfully",
             "cart_item_id": cart_item.id,
-            "product_id": product.id,
-            "product_name": product.name,
+            "product_id": cart_item.product_id,
+            "product_name": cart_item.product.name,
             "quantity": cart_item.quantity,
             "discounted_price": str(cart_item.discounted_price),
             "amount": str(amount)
         },
         status=status.HTTP_200_OK
     )
-
 
 # =====================================================
 # DELETE CART ITEM

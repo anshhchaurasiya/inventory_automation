@@ -16,7 +16,7 @@ from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework import status
 
-from inventory.models import Product
+from inventory.models import Product,Stock
 
 from sales.models import Cart
 from sales.models import CartItem
@@ -31,12 +31,12 @@ from django.http import JsonResponse
 
 
 
+
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def checkout(request):
 
     serializer = CheckoutSerializer(data=request.data)
-
     serializer.is_valid(raise_exception=True)
 
     if not serializer.validated_data.get('confirm_checkout', True):
@@ -52,10 +52,20 @@ def checkout(request):
     customer_details_serializer = CustomerDetailsSerializer(
         data=request.data
     )
-
     customer_details_serializer.is_valid(raise_exception=True)
-    payment_method=customer_details_serializer.validated_data['payment_method']
-    
+
+    payment_method = customer_details_serializer.validated_data['payment_method']
+
+    # Outlet validation
+    if not request.user.outlet_id:
+        return Response(
+            {
+                "status": "error",
+                "message": "You are not assigned to any outlet"
+            },
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
     with transaction.atomic():
 
         # Get user's cart
@@ -73,9 +83,7 @@ def checkout(request):
             )
 
         # Lock cart
-        cart = Cart.objects.select_for_update().get(
-            pk=cart.pk
-        )
+        cart = Cart.objects.select_for_update().get(pk=cart.pk)
 
         # Get and lock cart items
         cart_items = list(
@@ -93,17 +101,27 @@ def checkout(request):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # Lock all required product rows
         product_ids = [
             item.product_id for item in cart_items
         ]
 
-        products = Product.objects.select_for_update().filter(
+        # Get products
+        products = Product.objects.filter(
             id__in=product_ids
         ).order_by('id')
 
         product_map = {
             product.id: product for product in products
+        }
+
+        # Lock stock records belonging to user's outlet
+        stocks = Stock.objects.select_for_update().filter(
+            product_id__in=product_ids,
+            outlet_id=request.user.outlet_id
+        ).order_by('product_id')
+
+        stock_map = {
+            stock.product_id: stock for stock in stocks
         }
 
         # Initialize totals
@@ -128,35 +146,34 @@ def checkout(request):
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-            if item.quantity > product.stock_quantity:
+            stock = stock_map.get(item.product_id)
+
+            if not stock or item.quantity > stock.quantity:
                 return Response(
                     {
                         "status": "error",
                         "message": "Insufficient stock during checkout",
                         "product": product.name,
                         "requested_quantity": item.quantity,
-                        "available_stock": product.stock_quantity
+                        "available_stock": stock.quantity if stock else 0
                     },
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-            # Total quantity
             total_quantity += item.quantity
 
-            # Original price (MRP)
             total_price += product.MRP * item.quantity
 
-            # Discount amount
             discount = product.MRP - item.discounted_price
 
             total_discount += discount * item.quantity
 
-            # Final selling price
             final_price += item.discounted_price * item.quantity
 
             purchase_items.append(
                 {
                     "product": product,
+                    "stock": stock,
                     "quantity": item.quantity,
                     "unit_price": product.MRP,
                     "discounted_price": item.discounted_price
@@ -174,21 +191,19 @@ def checkout(request):
 
         purchase_item_objects = []
 
-        # Deduct stock and prepare purchase items
+        # Deduct outlet stock and prepare purchase items
         for item_data in purchase_items:
 
-            product = item_data['product']
+            stock = item_data['stock']
 
-            product.stock_quantity -= item_data['quantity']
+            stock.quantity -= item_data['quantity']
 
-            product.save(
-                update_fields=['stock_quantity']
-            )
+            stock.save(update_fields=['quantity'])
 
             purchase_item_objects.append(
                 PurchaseItem(
                     purchase=purchase,
-                    product=product,
+                    product=item_data['product'],
                     quantity=item_data['quantity'],
                     unit_price=item_data['unit_price'],
                     discounted_price=item_data['discounted_price']
@@ -200,15 +215,13 @@ def checkout(request):
             purchase_item_objects
         )
 
-        # Save customer details against purchase
+        # Save customer details
         customer_details_serializer.save(
             purchase=purchase
         )
 
-        # Clear cart after successful checkout
-        CartItem.objects.filter(
-            cart=cart
-        ).delete()
+        # Clear cart
+        CartItem.objects.filter(cart=cart).delete()
 
     # Prepare purchase response
     purchase_serializer = PurchaseSerializer(purchase)

@@ -433,14 +433,7 @@
                 <div class="search-input">
                     <input type="text" name="sku" placeholder="SKU..." value="{{ request.GET.sku|default:'' }}">
                 </div>
-
-                <!-- Supplier Filter -->
-                {% if request.user.role == 'Admin' or request.user.role == 'Manager' %}
-                <div class="search-input">
-                    <input type="text" name="supplier" placeholder="Supplier name..."
-                        value="{{ request.GET.supplier|default:'' }}">
-                </div>
-                {% endif %}
+                
 
                 <!-- Search Actions -->
 
@@ -484,9 +477,6 @@
                         <th>Product Name</th>
                         <th>Category</th>
                         {% if request.user.role == 'Admin' or request.user.role == 'Manager' %}
-                        <th>Supplier Name</th>
-                        {% endif %}
-                        {% if request.user.role == 'Admin' or request.user.role == 'Manager' %}
                         <th>Price Per Unit (₹)</th>
                         {% endif %}
                         <th>GST (%)</th>
@@ -518,18 +508,12 @@
                         </td>
 
                         <td class="product-category">
-                            {{ product.category.name }}
+                            {{ product.category__name }}
                         </td>
-                        {% if request.user.role == 'Admin' or request.user.role == 'Manager' %}
-                        <td class="product-supplier">
-                            {{ product.supplier.name|default:"N/A" }}
-                        </td>
-                        {% endif %}
-
                         
                         {% if request.user.role == 'Admin' or request.user.role == 'Manager' %}
                         <td class="product-price">
-                            ₹{{ product.price }}
+                            ₹{{ product.purchase_price }}
                         </td>
                         {% endif %}
 
@@ -542,8 +526,8 @@
 
 
                         <td>
-                            {% if product.stock_quantity > 0 %}
-                            {{ product.stock_quantity }} units
+                            {% if product.stocks__quantity > 0 %}
+                            {{ product.stocks__quantity }} units
                             {% else %}
                             0 (Out of stock)
                             {% endif %}

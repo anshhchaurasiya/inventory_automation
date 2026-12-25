@@ -98,7 +98,9 @@ class AdminDashboardAnalytics:
     def get_total_employees(self):
 
         # Count all business employees except Admin
-        return CustomUser.objects.exclude(
+        return CustomUser.objects.filter(
+            is_active=True
+        ).exclude(
             role="Admin"
         ).count()
 
@@ -220,7 +222,7 @@ class AdminDashboardAnalytics:
                 ExpressionWrapper(
                     (
                         F("purchaseitem__discounted_price") -
-                        F("price")
+                        F("purchase_price")
                     ) * F("purchaseitem__quantity"),
                     output_field=DecimalField(
                         max_digits=12,
@@ -247,7 +249,7 @@ class AdminDashboardAnalytics:
                 ExpressionWrapper(
                     (
                         F("purchase_items__discounted_price") -
-                        F("price")
+                        F("purchase_price")
                     ) * F("purchase_items__quantity"),
                     output_field=DecimalField(
                         max_digits=12,

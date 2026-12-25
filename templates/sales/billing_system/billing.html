@@ -834,7 +834,7 @@
 
                 <div class="meta-card">
                     <small>Outlet</small>
-                    <strong>OUTLET 1</strong>
+                    <strong>{{ request.user.outlet_id }}</strong>
                 </div>
 
                 <div class="meta-card">
@@ -1038,17 +1038,22 @@
             // Cart and item details come from the backend.
             $("cartNo").textContent = data.cart_id ?? "—";
 
-            cart = (data.items || []).map(item => ({
-                ...item,
-                id: Number(item.product),
-                cart_item_id: Number(item.cart_item_id),
-                name: item.product_name,
-                mrp: Number(item.MRP),
-                discounted_price: Number(item.discounted_price),
-                qty: Number(item.quantity),
-                amount: Number(item.Amount || 0),
-                gst: item.gst == null ? null : Number(item.gst)
-            }));
+            cart = (data.items || [])
+                .map(item => ({
+                    ...item,
+                    id: Number(item.product),
+                    cart_item_id: Number(item.cart_item_id),
+                    name: item.product_name,
+                    mrp: Number(item.MRP),
+                    discounted_price: Number(item.discounted_price),
+                    qty: Number(item.quantity),
+                    amount: Number(item.Amount || 0),
+                    gst: item.gst == null ? null : Number(item.gst)
+                }))
+                // Keep rows in the order they were first added.
+                // Cart item IDs are generated when rows are created, so ascending
+                // IDs preserve insertion order after every cart refresh.
+                .sort((a, b) => a.cart_item_id - b.cart_item_id);
 
             // GET Cart serializer does not currently include GST. Fetch it through
             // the existing product-search API, which returns product-table fields.

@@ -12,7 +12,6 @@ class ManagerDashboard:
         self.outlet_id = outlet_id
         self.start_date = start_date
         self.end_date = end_date
-
     def get_purchases(self):
         return Purchase.objects.filter(
             outlet_id=self.outlet_id,
@@ -67,7 +66,7 @@ class ManagerDashboard:
             total_revenue_by_product=Sum(F("discounted_price") * F("quantity")),
             total_gross_profit=Sum(
                 ExpressionWrapper(
-                    (F("discounted_price") - F("product__price")) * F("quantity"),  # Fixed: * instead of -
+                    (F("discounted_price") - F("product__purchase_price")) * F("quantity"),  # Fixed: * instead of -
                     output_field=DecimalField(max_digits=12, decimal_places=2)
                 )
             )
@@ -107,7 +106,7 @@ class ManagerDashboard:
         ).annotate(
             gross_profit=Sum(
                 ExpressionWrapper(
-                    (F("discounted_price") - F("product__price")) * F("quantity"),  # Fixed: * instead of -
+                    (F("discounted_price") - F("product__purchase_price")) * F("quantity"),  # Fixed: * instead of -
                     output_field=DecimalField(max_digits=12, decimal_places=2)
                 )
             )
