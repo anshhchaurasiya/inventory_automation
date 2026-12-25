@@ -288,7 +288,7 @@
                         <div class="form-group">
                             <label>Mobile Number </label>
                             <input type="tel" id="phone" placeholder="10-digit number" pattern="[6-9][0-9]{9}"
-                                maxlength="10" >
+                                maxlength="10">
                         </div>
 
                         <div class="form-group">
@@ -413,37 +413,36 @@
 
                     <div class="summary-row">
                         <span>Subtotal</span>
-                        <strong id="subtotal">₹{{ total }}</strong>
+                        <strong id="subtotal">₹{{ total_price }}</strong>
                     </div>
 
                     <div class="summary-row">
                         <span>Discount</span>
-                        <strong id="discount">₹0.00</strong>
-                    </div>
-
-                    <div class="summary-row">
-                        <span>GST / Tax</span>
-                        <strong id="tax">₹0.00</strong>
+                        <strong id="discount">₹{{ total_discount }}</strong>
                     </div>
 
                     <div class="summary-row summary-total">
-                        <span>Grand Total</span>
-                        <strong id="grandTotal" data-value="{{ total|default:0 }}">
-                            ₹{{ total|default:0 }}
+                        <span>Total Payable Amount</span>
+                        <strong id="grandTotal" data-value="{{ final_price }}">
+                            ₹{{ final_price }}
                         </strong>
                     </div>
+
                     <div class="action-buttons">
-                        <button type="reset" class="btn btn-cancel">Clear Form</button>
+
+                        <button type="reset" class="btn btn-cancel">
+                            Clear Form
+                        </button>
 
                         <button type="submit" class="btn btn-submit">
                             Pay & Place Order →
                         </button>
+
                     </div>
 
                 </div>
 
             </div>
-
         </div>
 
     </form>
