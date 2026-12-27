@@ -6,3 +6,7 @@ from .outlets import Outlet
 from .stock import Stock
 from .supplier_purchase import SupplierPurchase
 from .supplier_purchaseitem import SupplierPurchaseItem
+from .OutletRequest import OutletRequest
+from .OutletRequestItem import OutletRequestItem
+from .StockTransfer import StockTransfer
+from .StockTransferItem import StockTransferItem
