@@ -68,7 +68,7 @@ def supplier_purchase_create(request):
 
     context = {
         'suppliers': Supplier.objects.all().order_by('name'),
-        'warehouses': Outlet.objects.filter(outlet_type='WAREHOUSE').order_by('name'),
+        'warehouses': Outlet.objects.filter(outlet_type='Warehouse').order_by('name'),
         'products': Product.objects.all().order_by('name'),
     }
     return render(request, 'inventory/purchase/supplier_purchase_create.html', context)
