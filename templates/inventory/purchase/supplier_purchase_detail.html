@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .inv-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; }
+  .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 12px 0 20px; font-size: 14px; }
+  .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  .inv-table th, .inv-table td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
+  .inv-table th { background: #f9fafb; }
+  .inv-table input { width: 85px; padding: 6px; border: 1px solid #d1d5db; border-radius: 6px; }
+  .inv-btn { background: #16a34a; color: #fff; padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer; font-size: 14px; }
+  .inv-btn-sec { background: #e5e7eb; color: #111827; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 14px; }
+</style>
+
+<div class="inv-card">
+  <h2>{{ purchase.purchase_number }}</h2>
+  <div class="meta-grid">
+    <div><strong>Supplier:</strong><br>{{ purchase.supplier.name }}</div>
+    <div><strong>Warehouse:</strong><br>{{ purchase.warehouse.name }}</div>
+    <div><strong>Invoice #:</strong><br>{{ purchase.invoice_number|default:"-" }}</div>
+    <div><strong>Status:</strong><br>{{ purchase.get_status_display }}</div>
+  </div>
+
+  <form method="post" action="{% url 'supplier_purchase_receive' purchase.id %}">
+    {% csrf_token %}
+    <table class="inv-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Batch</th>
+          <th>Ordered</th>
+          <th>Received</th>
+          <th>Damaged</th>
+          <th>Accept Now</th>
+          <th>Damaged Now</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in purchase.items.all %}
+        <tr>
+          <td>{{ item.product.name }} ({{ item.product.sku }})</td>
+          <td>{{ item.batch_code }}</td>
+          <td>{{ item.ordered_qty }}</td>
+          <td>{{ item.received_qty }}</td>
+          <td>{{ item.damaged_qty }}</td>
+          <td>
+            <input type="number" name="accepted_{{ item.id }}" min="0" value="0"
+              {% if purchase.status == 'RECEIVED' or purchase.status == 'CANCELLED' %}disabled{% endif %}>
+          </td>
+          <td>
+            <input type="number" name="damaged_{{ item.id }}" min="0" value="0"
+              {% if purchase.status == 'RECEIVED' or purchase.status == 'CANCELLED' %}disabled{% endif %}>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div style="display:flex; gap:10px;">
+      {% if purchase.status != 'RECEIVED' and purchase.status != 'CANCELLED' %}
+      <button type="submit" class="inv-btn">Receive Stock</button>
+      {% endif %}
+      <a href="{% url 'supplier_purchase_list' %}" class="inv-btn-sec">Back to List</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

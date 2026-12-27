@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .inv-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; max-width: 960px; }
+  .form-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; }
+  .items-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  .items-table th, .items-table td { padding: 8px; border-bottom: 1px solid #e5e7eb; }
+  .inv-btn { background: #2563eb; color: #fff; padding: 8px 14px; border-radius: 6px; border: none; cursor: pointer; font-size: 14px; text-decoration: none; }
+  .inv-btn-sec { background: #e5e7eb; color: #111827; padding: 6px 10px; border-radius: 6px; border: none; cursor: pointer; font-size: 13px; }
+</style>
+
+<div class="inv-card">
+  <h2>Create Supplier Purchase Order</h2>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-row">
+      <div class="form-group">
+        <label>Supplier</label>
+        <select name="supplier" required>
+          <option value="">-- Select Supplier --</option>
+          {% for s in suppliers %}
+          <option value="{{ s.id }}">{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Destination Warehouse</label>
+        <select name="warehouse" required>
+          <option value="">-- Select Warehouse --</option>
+          {% for w in warehouses %}
+          <option value="{{ w.id }}">{{ w.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Supplier Invoice #</label>
+        <input type="text" name="invoice_number" placeholder="Optional">
+      </div>
+    </div>
+
+    <table class="items-table" id="itemsTable">
+      <thead>
+        <tr>
+          <th style="width:40%;">Product</th>
+          <th style="width:15%;">Ordered Qty</th>
+          <th style="width:20%;">Unit Price</th>
+          <th style="width:15%;">Tax Rate (%)</th>
+          <th style="width:10%;"></th>
+        </tr>
+      </thead>
+      <tbody id="itemsBody">
+        <tr>
+          <td>
+            <select name="product_id" required>
+              <option value="">-- Select Product --</option>
+              {% for prod in products %}
+              <option value="{{ prod.id }}">{{ prod.name }} ({{ prod.sku }})</option>
+              {% endfor %}
+            </select>
+          </td>
+          <td><input type="number" name="ordered_qty" min="1" required></td>
+          <td><input type="number" step="0.01" min="0" name="unit_purchase_price" required></td>
+          <td><input type="number" step="0.01" min="0" name="tax_rate" value="0.00"></td>
+          <td><button type="button" class="inv-btn-sec" onclick="removeRow(this)">X</button></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <button type="button" class="inv-btn-sec" onclick="addRow()">+ Add Product Row</button>
+
+    <div class="form-group" style="margin-top: 16px;">
+      <label>Notes</label>
+      <textarea name="notes" rows="2" placeholder="Optional delivery or payment notes"></textarea>
+    </div>
+
+    <div style="margin-top: 16px; display: flex; gap: 10px;">
+      <button type="submit" class="inv-btn">Save Purchase Order</button>
+      <a href="{% url 'supplier_purchase_list' %}" class="inv-btn-sec" style="padding:8px 14px; text-decoration:none;">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  function addRow() {
+    const body = document.getElementById('itemsBody');
+    const row = body.rows[0].cloneNode(true);
+    row.querySelectorAll('input').forEach(el => { el.value = el.name === 'tax_rate' ? '0.00' : ''; });
+    row.querySelectorAll('select').forEach(el => el.selectedIndex = 0);
+    body.appendChild(row);
+  }
+  function removeRow(btn) {
+    const body = document.getElementById('itemsBody');
+    if (body.rows.length > 1) btn.closest('tr').remove();
+  }
+</script>
+{% endblock %}

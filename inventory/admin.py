@@ -29,6 +29,6 @@ class OutletAdmin(admin.ModelAdmin):
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
 
         if db_field.name == 'manager':
-            kwargs['queryset'] = CustomUser.objects.filter(role='Manager')
+            kwargs['queryset'] = CustomUser.objects.filter(role__in=['Manager','Admin'])
 
         return super().formfield_for_foreignkey(db_field, request, **kwargs)
