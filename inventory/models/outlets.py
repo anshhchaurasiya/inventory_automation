@@ -44,7 +44,7 @@ class Outlet(models.Model):
         related_name='managed_outlets',
         blank=True,
         null=True,
-        help_text="Only users with the Manager role can be assigned as outlet managers."
+        help_text="Only users with the Manager or admin role can be assigned as outlet managers but for warehouse admin should be the only manager"
     )
 
     is_active = models.BooleanField(default=True)

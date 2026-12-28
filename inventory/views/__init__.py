@@ -1,2 +1,3 @@
 from .supplier_view import SupplierView, SupplierDetailView
 from .product_view import ProductView,add_existing_product
+from .purchases_view import supplier_purchase_list,supplier_purchase_create,supplier_purchase_detail,supplier_purchase_receive

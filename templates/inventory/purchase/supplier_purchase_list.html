@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .inv-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .inv-btn { background: #2563eb; color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 14px; border: none; cursor: pointer; }
+  .inv-btn:hover { background: #1d4ed8; }
+  .inv-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+  .inv-table th, .inv-table td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
+  .inv-table th { background: #f9fafb; font-weight: 600; }
+  .badge { padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; background: #e5e7eb; color: #111827; }
+</style>
+
+<div class="inv-header">
+  <h2>Supplier Purchases</h2>
+  <a href="{% url 'supplier_purchase_create' %}" class="inv-btn">+ New Purchase Order</a>
+</div>
+
+<table class="inv-table">
+  <thead>
+    <tr>
+      <th>PO Number</th>
+      <th>Supplier</th>
+      <th>Warehouse</th>
+      <th>Invoice #</th>
+      <th>Status</th>
+      <th>Created</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in purchases %}
+    <tr>
+      <td><strong>{{ p.purchase_number }}</strong></td>
+      <td>{{ p.supplier.name }}</td>
+      <td>{{ p.warehouse.name }}</td>
+      <td>{{ p.invoice_number|default:"-" }}</td>
+      <td><span class="badge">{{ p.get_status_display }}</span></td>
+      <td>{{ p.created_at|date:"d M Y, H:i" }}</td>
+      <td><a href="{% url 'supplier_purchase_detail' p.id %}">View / Receive</a></td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="7" style="text-align:center; color:#6b7280;">No purchase orders yet.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
