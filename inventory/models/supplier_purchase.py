@@ -14,6 +14,7 @@ class SupplierPurchase(models.Model):
         ('CANCELLED', 'Cancelled'),
     ]
 
+    purchase_number=models.CharField(max_length=60, unique=True)
     invoice_number = models.CharField(max_length=60, unique=True, null=True, blank=True)
     supplier = models.ForeignKey('Supplier', on_delete=models.PROTECT, related_name='supplier_purchases')
     warehouse = models.ForeignKey('Outlet', on_delete=models.PROTECT, related_name='warehouse_purchases')

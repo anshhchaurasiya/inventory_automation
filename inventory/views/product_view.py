@@ -23,7 +23,7 @@ class ProductView(View):
         name = request.GET.get('name', '').strip()
         sku = request.GET.get('sku', '').strip().upper()
         if request.user.role =='Admin':
-            outlet_id=1
+            outlet_id=3 # warehouse id
         else:
             outlet_id=request.user.outlet_id
         

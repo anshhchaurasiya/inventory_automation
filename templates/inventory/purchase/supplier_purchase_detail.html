@@ -27,6 +27,7 @@
         <tr>
           <th>Product</th>
           <th>Batch</th>
+          <th>Unit Price</th>
           <th>Ordered</th>
           <th>Received</th>
           <th>Damaged</th>
@@ -39,6 +40,7 @@
         <tr>
           <td>{{ item.product.name }} ({{ item.product.sku }})</td>
           <td>{{ item.batch_code }}</td>
+          <td>{{item.unit_purchase_price}}</td>
           <td>{{ item.ordered_qty }}</td>
           <td>{{ item.received_qty }}</td>
           <td>{{ item.damaged_qty }}</td>
