@@ -37,12 +37,15 @@ def supplier_purchase_create(request):
         prices = request.POST.getlist('unit_purchase_price')
         tax_rates = request.POST.getlist('tax_rate')
 
+        if not (len(product_ids) == len(quantities) == len(prices) == len(tax_rates)):
+            messages.error(request, 'Invalid purchase item data. Please try again.')
+            return redirect('supplier_purchase_create')
+
         if not supplier_id or not warehouse_id or not product_ids:
             messages.error(request, 'Supplier, warehouse, and at least one product are required.')
             return redirect('supplier_purchase_create')
 
         purchase = SupplierPurchase.objects.create(
-            purchase_number=f"PO-{timezone.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}",
             supplier_id=supplier_id,
             warehouse_id=warehouse_id,
             invoice_number=invoice_number or None,
@@ -60,10 +63,12 @@ def supplier_purchase_create(request):
                 batch_code=f"B-{timezone.now().strftime('%y%m%d')}-{uuid.uuid4().hex[:4].upper()}",
                 ordered_qty=int(qty),
                 unit_purchase_price=Decimal(price or '0.00'),
-                tax_rate=Decimal(tax or '0.00'),
+                gst_percent=Decimal(tax or '0.00'),
             )
+        # Calculate total after all items are created.
+        purchase.calculate_total_amount()
 
-        messages.success(request, f'Purchase order {purchase.purchase_number} created.')
+        messages.success(request, f'Purchase order #{purchase.id} created.')
         return redirect('supplier_purchase_detail', purchase_id=purchase.id)
 
     context = {
@@ -93,6 +98,19 @@ def supplier_purchase_receive(request, purchase_id):
     purchase = get_object_or_404(SupplierPurchase, pk=purchase_id)
 
     if request.method == 'POST':
+        invoice_number = request.POST.get('invoice_number', '').strip()
+        purchased_at = request.POST.get('purchased_at', '').strip()
+
+        update_fields = []
+        if invoice_number and not purchase.invoice_number:
+            purchase.invoice_number = invoice_number
+            update_fields.append('invoice_number')
+        if purchased_at and not purchase.purchased_at:
+            purchase.purchased_at = purchased_at
+            update_fields.append('purchased_at')
+        if update_fields:
+            purchase.save(update_fields=update_fields)
+
         received_items = []
         for item in purchase.items.all():
             accepted = int(request.POST.get(f'accepted_{item.id}', 0) or 0)
@@ -106,7 +124,7 @@ def supplier_purchase_receive(request, purchase_id):
 
         try:
             receive_supplier_purchase(purchase.id, received_items, request.user)
-            messages.success(request, f'Stock received for {purchase.purchase_number}.')
+            messages.success(request, f'Stock received for purchase order #{purchase.id}.')
         except ValidationError as exc:
             messages.error(request, str(exc))
 

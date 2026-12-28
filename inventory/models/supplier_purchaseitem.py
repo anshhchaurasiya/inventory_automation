@@ -16,8 +16,7 @@ class SupplierPurchaseItem(models.Model):
     damaged_qty = models.PositiveIntegerField(default=0)
     unit_purchase_price = models.DecimalField(max_digits=12, decimal_places=2)
     gst_percent = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal('0.00'))
-    mrp = models.DecimalField(max_digits=12, decimal_places=2)
-
+    
     class Meta:
         db_table = 'Supplier_Purchase_Item'
 
