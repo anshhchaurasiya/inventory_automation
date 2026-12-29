@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .inv-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; }
+  .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 12px 0 20px; font-size: 14px; }
+  .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  .inv-table th, .inv-table td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
+  .inv-table th { background: #f9fafb; }
+  .inv-table input { width: 85px; padding: 6px; border: 1px solid #d1d5db; border-radius: 6px; }
+  .inv-btn { background: #16a34a; color: #fff; padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer; font-size: 14px; }
+  .inv-btn-sec { background: #e5e7eb; color: #111827; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 14px; }
+</style>
+
+<div class="inv-card">
+  <h2>Outlet Request #{{ outlet_req.id }}</h2>
+  <div class="meta-grid">
+    <div><strong>Outlet:</strong><br>{{ outlet_req.outlet.name }}</div>
+    <div><strong>Requested By:</strong><br>{{ outlet_req.requested_by.first_name|default:outlet_req.requested_by.email }}</div>
+    <div><strong>Status:</strong><br>{{ outlet_req.get_status_display }}</div>
+    <div><strong>Approved By:</strong><br>{{ outlet_req.reviewed_by.first_name|default:"-" }}</div>
+  </div>
+
+  <form method="post" action="{% url 'outlet_request_approve' outlet_req.id %}">
+    {% csrf_token %}
+    <table class="inv-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Requested Qty</th>
+          <th>Approved Qty</th>
+          <th>Dispatched Qty</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in outlet_req.items.all %}
+        <tr>
+          <td>{{ item.product.name }} ({{ item.product.sku }})</td>
+          <td>{{ item.requested_qty }}</td>
+          <td>
+            {% if outlet_req.status == 'PENDING' %}
+            <input type="number" name="approved_{{ item.id }}" min="0" value="{{ item.requested_qty }}">
+            {% else %}
+            {{ item.approved_qty }}
+            {% endif %}
+          </td>
+          <td>{{ item.dispatched_qty }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div style="display:flex; gap:10px;">
+      {% if outlet_req.status == 'PENDING' %}
+      <button type="submit" class="inv-btn">Approve Request</button>
+      {% endif %}
+      <a href="{% url 'outlet_request_list' %}" class="inv-btn-sec">Back to List</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

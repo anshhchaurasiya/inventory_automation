@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .inv-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .inv-btn { background: #2563eb; color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 14px; border: none; cursor: pointer; }
+  .inv-btn:hover { background: #1d4ed8; }
+  .inv-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+  .inv-table th, .inv-table td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
+  .inv-table th { background: #f9fafb; font-weight: 600; }
+  .badge { padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; background: #e5e7eb; color: #111827; }
+</style>
+
+<div class="inv-header">
+  <h2>Outlet Stock Requests</h2>
+  <a href="{% url 'outlet_request_create' %}" class="inv-btn">+ New Request</a>
+</div>
+
+<table class="inv-table">
+  <thead>
+    <tr>
+      <th>Request #</th>
+      <th>Outlet</th>
+      <th>Requested By</th>
+      <th>Status</th>
+      <th>Created</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in outlet_requests %}
+    <tr>
+      <td><strong>#{{ r.id }}</strong></td>
+      <td>{{ r.outlet.name }}</td>
+      <td>{{ r.requested_by.first_name|default:r.requested_by.email }}</td>
+      <td><span class="badge">{{ r.get_status_display }}</span></td>
+      <td>{{ r.created_at|date:"d M Y, H:i" }}</td>
+      <td><a href="{% url 'outlet_request_detail' r.id %}">View / Approve</a></td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="6" style="text-align:center; color:#6b7280;">No outlet requests yet.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
