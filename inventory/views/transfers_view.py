@@ -26,50 +26,18 @@ def stock_transfer_list(request):
 
     if request.user.role == "Admin":
         transfers = StockTransfer.objects.all()
+        outlet_id = 3
 
     elif request.user.role == "Manager":
         if request.user.outlet_id is None:
             return HttpResponseForbidden("You don't have any outlet assigned.")
 
-        transfers = StockTransfer.objects.filter(
-    Q(source_outlet_id=request.user.outlet_id) |
-    (
-        Q(destination_outlet_id=request.user.outlet_id) &
-        ~Q(status='DRAFT')
-    )
-)
-
-    else:
-        return HttpResponseForbidden("You are not allowed to access stock transfers.")
-
-    transfers = (
-        transfers.select_related(
-            'source_outlet', 'destination_outlet', 'outlet_request',
-            'dispatched_by', 'received_by'
-        )
-        .order_by('-created_at')
-    )
-
-    return render(
-        request,
-        'inventory/transfer/stock_transfer_list.html',
-        {'transfers': transfers},
-    )
-
-@login_required
-def stock_transfer_list(request):
-
-    if request.user.role == "Admin":
-        transfers = StockTransfer.objects.all()
-
-    elif request.user.role == "Manager":
-        if request.user.outlet_id is None:
-            return HttpResponseForbidden("You don't have any outlet assigned.")
+        outlet_id = request.user.outlet_id
 
         transfers = StockTransfer.objects.filter(
-            Q(source_outlet_id=request.user.outlet_id) |
+            Q(source_outlet_id=outlet_id) |
             (
-                Q(destination_outlet_id=request.user.outlet_id) &
+                Q(destination_outlet_id=outlet_id) &
                 ~Q(status='DRAFT')
             )
         )
@@ -84,6 +52,18 @@ def stock_transfer_list(request):
         transfers = transfers.filter(status=selected_status)
     else:
         selected_status = ''
+
+    # Source / Destination filter
+    selected_direction = request.GET.get('direction', '')
+
+    if selected_direction == 'source':
+        transfers = transfers.filter(source_outlet_id=outlet_id)
+
+    elif selected_direction == 'destination':
+        transfers = transfers.filter(destination_outlet_id=outlet_id)
+
+    else:
+        selected_direction = ''
 
     transfers = (
         transfers.select_related(
@@ -100,6 +80,7 @@ def stock_transfer_list(request):
             'transfers': transfers,
             'status_choices': StockTransfer.STATUS_CHOICES,
             'selected_status': selected_status,
+            'selected_direction': selected_direction,
         },
     )
 

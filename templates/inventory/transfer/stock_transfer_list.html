@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% block content %}
 <style>
@@ -14,6 +15,41 @@
   <h2>Stock Transfers</h2>
   <a href="{% url 'stock_transfer_create' %}" class="inv-btn">+ New Transfer</a>
 </div>
+
+<!-- Filters -->
+<form method="GET" style="margin-bottom: 16px; display: flex; gap: 10px; align-items: center;">
+
+  <!-- Status Filter -->
+  <select name="status" style="padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
+    <option value="">All Statuses</option>
+
+    {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+        {{ label }}
+      </option>
+    {% endfor %}
+  </select>
+
+  <!-- Source / Destination Filter -->
+  <select name="direction" style="padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
+    <option value="">All Transfers</option>
+
+    <option value="source" {% if selected_direction == 'source' %}selected{% endif %}>
+      Source Outlet
+    </option>
+
+    <option value="destination" {% if selected_direction == 'destination' %}selected{% endif %}>
+      Destination Outlet
+    </option>
+  </select>
+
+  <button type="submit" class="inv-btn">Filter</button>
+
+  <a href="{% url 'stock_transfer_list' %}" class="inv-btn" style="background: #6b7280;">
+    Clear
+  </a>
+
+</form>
 
 <table class="inv-table">
   <thead>
@@ -40,7 +76,7 @@
     </tr>
     {% empty %}
     <tr>
-      <td colspan="7" style="text-align:center; color:#6b7280;">No stock transfers yet.</td>
+      <td colspan="7" style="text-align:center; color:#6b7280;">No stock transfers found.</td>
     </tr>
     {% endfor %}
   </tbody>
