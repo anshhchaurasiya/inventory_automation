@@ -3,4 +3,5 @@ from .product_view import ProductView,add_existing_product
 from .purchases_view import supplier_purchase_list,supplier_purchase_create,supplier_purchase_detail,supplier_purchase_receive
 from .outlet_request_view import outlet_request_list,outlet_request_create,outlet_request_detail,outlet_request_approve
 from .transfers_view import stock_transfer_list,StockTransferCreateView,stock_transfer_detail,stock_transfer_dispatch,stock_transfer_verify
+from .stock_movement_view import stock_movement
 
