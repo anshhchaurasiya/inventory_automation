@@ -1,102 +1,136 @@
-```html
 {% extends "base.html" %}
 
 {% block title %}Create Supplier Purchase Order{% endblock %}
 
 {% block extra_css %}
 <style>
-  /* Page Header */
-  .page-header {
+/* ==============================
+   PAGE HEADER
+============================== */
+.page-header {
     position: relative;
     margin-bottom: 24px;
-    padding: 24px 26px;
-    border: 1px solid #dfe7fb;
+    padding: 24px 28px;
+    border: 1px solid #dce7fa;
     border-radius: 16px;
-    background: linear-gradient(120deg, #eef3ff 0%, #f2fffc 58%, #ffffff 100%);
-    box-shadow: 0 8px 24px rgba(36, 62, 112, .06);
+    background: linear-gradient(120deg, #eef3ff 0%, #e6f8f7 100%);
+    box-shadow: 0 8px 24px rgba(36, 62, 112, .055);
     overflow: hidden;
-  }
+}
 
-  .page-header::after {
+.page-header::before {
     content: "";
     position: absolute;
-    width: 150px;
-    height: 150px;
+    left: 0;
+    top: 22px;
+    bottom: 22px;
+    width: 4px;
+    border-radius: 0 5px 5px 0;
+    background: linear-gradient(180deg, #4776e6, #20b7a4);
+}
+
+.page-header::after {
+    content: "";
+    position: absolute;
+    width: 145px;
+    height: 145px;
     right: -42px;
     top: -72px;
     border-radius: 50%;
-    background: linear-gradient(135deg, rgba(71, 118, 230, .18), rgba(32, 183, 164, .18));
+    background: linear-gradient(
+        135deg,
+        rgba(71,118,230,.13),
+        rgba(32,183,164,.15)
+    );
     pointer-events: none;
-  }
+}
 
-  .page-header h1 {
+.page-header h1 {
     position: relative;
     z-index: 1;
     margin: 0 0 7px;
-    font-size: 27px;
+    font-size: 25px;
     font-weight: 800;
-    letter-spacing: -.55px;
-    color: #172238;
-  }
+    letter-spacing: -.45px;
+    color: #1d2b45;
+}
 
-  .page-header p {
+.page-header p {
     position: relative;
     z-index: 1;
     margin: 0;
     color: #687891;
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.5;
-  }
+}
 
-  /* Main Form Card */
-  .inv-card {
+/* ==============================
+   MAIN FORM CARD
+============================== */
+.inv-card {
     width: 100%;
     max-width: 1100px;
+    padding: 25px;
     background: #fff;
-    border: 1px solid #e3eaf4;
+    border: 1px solid #e3e9f2;
     border-radius: 16px;
-    padding: 24px;
-    box-shadow: 0 10px 30px rgba(24, 39, 66, .065);
+    box-shadow: 0 8px 25px rgba(24, 39, 66, .055);
     box-sizing: border-box;
-  }
+}
 
-  .section-heading {
-    margin: 0 0 20px;
-    color: #172238;
+.section-heading {
+    position: relative;
+    margin: 0 0 19px;
+    padding-left: 12px;
+    color: #1d2b45;
     font-size: 17px;
     font-weight: 800;
-  }
+    letter-spacing: -.2px;
+}
 
-  .section-divider {
+.section-heading::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 2px;
+    bottom: 2px;
+    width: 3px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #4776e6, #20b7a4);
+}
+
+.section-divider {
     border: 0;
     border-top: 1px solid #edf1f7;
-    margin: 24px 0;
-  }
+    margin: 25px 0;
+}
 
-  /* Form Layout */
-  .form-row {
+/* ==============================
+   FORM LAYOUT
+============================== */
+.form-row {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
     margin-bottom: 16px;
-  }
+}
 
-  .form-group {
+.form-group {
     min-width: 0;
-  }
+}
 
-  .form-group label {
+.form-group label {
     display: block;
     margin-bottom: 8px;
     color: #536482;
     font-size: 12px;
-    font-weight: 800;
-    letter-spacing: .3px;
-  }
+    font-weight: 750;
+    letter-spacing: .25px;
+}
 
-  .form-group input,
-  .form-group select,
-  .form-group textarea {
+.form-group input,
+.form-group select,
+.form-group textarea {
     width: 100%;
     padding: 11px 12px;
     border: 1px solid #dce4f0;
@@ -108,148 +142,150 @@
     box-sizing: border-box;
     outline: none;
     transition: border-color .18s ease, box-shadow .18s ease;
-  }
+}
 
-  .form-group input:focus,
-  .form-group select:focus,
-  .form-group textarea:focus,
-  .items-table input:focus,
-  .items-table select:focus {
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus,
+.items-table input:focus,
+.items-table select:focus {
     border-color: #4776e6;
-    box-shadow: 0 0 0 3px rgba(71, 118, 230, .12);
-  }
+    box-shadow: 0 0 0 3px rgba(71,118,230,.11);
+}
 
-  .form-group input::placeholder,
-  .form-group textarea::placeholder {
+.form-group input::placeholder,
+.form-group textarea::placeholder,
+.items-table input::placeholder {
     color: #a0aec0;
-  }
+}
 
-  .form-group textarea {
+.form-group textarea {
     resize: vertical;
-    min-height: 75px;
-  }
+    min-height: 85px;
+}
 
-  /* Items Section */
-  .items-section {
+/* ==============================
+   ITEMS SECTION
+============================== */
+.items-section {
     margin-top: 8px;
-  }
+}
 
-  .items-heading-row {
+.items-heading-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    margin-bottom: 14px;
-  }
+    margin-bottom: 15px;
+}
 
-  /* Items Table */
-  .items-table-container {
-    width: 100%;
-    overflow-x: auto;
-    padding: 10px 12px;
-    border: 1px solid #e3eaf4;
-    border-radius: 12px;
-    background: #fff;
-  }
-
-  .items-table {
-    width: 100%;
-    min-width: 700px;
-    border-collapse: separate;
-    border-spacing: 0;
-  }
-
-  .items-table th,
-  .items-table td {
-    padding: 12px 10px;
-    text-align: left;
-    border-bottom: 1px solid #edf1f7;
-  }
-
-  .items-table th {
-    background: #f0f4ff;
-    color: #536482;
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-    white-space: nowrap;
-  }
-
-  .items-table th:first-child {
-    border-radius: 8px 0 0 8px;
-  }
-
-  .items-table th:last-child {
-    border-radius: 0 8px 8px 0;
-  }
-
-  .items-table tbody tr:last-child td {
-    border-bottom: none;
-  }
-
-  .items-table input,
-  .items-table select {
-    width: 100%;
-    min-width: 65px;
-    padding: 9px 8px;
-    border: 1px solid #dce4f0;
-    border-radius: 7px;
-    background: #fff;
-    color: #34435a;
-    font-size: 12px;
-    box-sizing: border-box;
-    outline: none;
-    transition: border-color .18s ease, box-shadow .18s ease;
-  }
-
-  /* Buttons */
-  .inv-btn {
+/* Add Row Button */
+.inv-btn-sec {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 10px 18px;
-    background: linear-gradient(135deg, #4776e6, #345fc8);
-    color: #fff;
-    border: 1px solid #3f6bd4;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 750;
-    text-decoration: none;
-    cursor: pointer;
-    box-shadow: 0 4px 10px rgba(71, 118, 230, .18);
-    transition: transform .18s ease, box-shadow .18s ease;
-  }
-
-  .inv-btn:hover {
-    background: linear-gradient(135deg, #345fc8, #244cae);
-    color: #fff;
-    transform: translateY(-1px);
-    box-shadow: 0 7px 15px rgba(71, 118, 230, .25);
-  }
-
-  .inv-btn-sec {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 9px 13px;
-    background: #f0f4ff;
-    color: #345fc8;
+    gap: 6px;
+    padding: 9px 14px;
+    background: #f1f5ff;
+    color: #365fc8;
     border: 1px solid #dce5fa;
     border-radius: 8px;
     font-size: 12px;
     font-weight: 750;
     cursor: pointer;
     text-decoration: none;
-    transition: background .18s ease;
-  }
+    white-space: nowrap;
+    transition: all .18s ease;
+}
 
-  .inv-btn-sec:hover {
-    background: #e4ebfc;
+.inv-btn-sec:hover {
+    background: #e5edff;
+    border-color: #cbd9f5;
     color: #244cae;
-  }
+}
 
-  .delete-row-btn {
+/* ==============================
+   ITEMS TABLE
+============================== */
+.items-table-container {
+    width: 100%;
+    overflow-x: auto;
+    padding: 11px 13px;
+    border: 1px solid #e3e9f2;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.items-table {
+    width: 100%;
+    min-width: 730px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.items-table th,
+.items-table td {
+    padding: 13px 11px;
+    text-align: left;
+    border-bottom: 1px solid #edf1f7;
+    vertical-align: middle;
+}
+
+.items-table th {
+    background: #f2f6fd;
+    color: #536482;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    white-space: nowrap;
+}
+
+.items-table th:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+.items-table th:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+.items-table tbody tr {
+    transition: background .18s ease;
+}
+
+.items-table tbody tr:hover {
+    background: #f8faff;
+}
+
+.items-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.items-table input,
+.items-table select {
+    width: 100%;
+    min-width: 65px;
+    height: 38px;
+    padding: 8px 9px;
+    border: 1px solid #dce4f0;
+    border-radius: 7px;
+    background: #fff;
+    color: #34435a;
+    font-size: 12px;
+    font-family: inherit;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.items-table input::placeholder {
+    color: #a0aec0;
+}
+
+/* ==============================
+   DELETE ROW BUTTON
+============================== */
+.delete-row-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -257,279 +293,387 @@
     height: 34px;
     padding: 0;
     border: 1px solid transparent;
-    border-radius: 9px;
+    border-radius: 8px;
     background: transparent;
     color: #98a3b4;
     cursor: pointer;
-    transition: all .2s ease;
-  }
+    transition: all .18s ease;
+}
 
-  .delete-row-btn svg {
-    width: 18px;
-    height: 18px;
-  }
+.delete-row-btn svg {
+    width: 17px;
+    height: 17px;
+}
 
-  .delete-row-btn:hover:not(:disabled) {
+.delete-row-btn:hover:not(:disabled) {
     border-color: #fee2e2;
     background: #fff0f0;
     color: #dc2626;
-  }
+}
 
-  .delete-row-btn:disabled {
+.delete-row-btn:disabled {
     opacity: .4;
     cursor: not-allowed;
     background: #f3f4f6;
-  }
+}
 
-  /* Form Footer */
-  .form-footer {
+/* ==============================
+   FORM FOOTER
+============================== */
+.form-footer {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 11px;
     flex-wrap: wrap;
     margin-top: 22px;
-  }
+}
 
-  /* Responsive */
-  @media (max-width: 900px) {
+.inv-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 19px;
+    background: linear-gradient(135deg, #4776e6, #365fd0);
+    color: #fff;
+    border: 1px solid #3f6bd4;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(71,118,230,.16);
+    transition: all .18s ease;
+}
+
+.inv-btn:hover {
+    background: linear-gradient(135deg, #345fc8, #244cae);
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 7px 15px rgba(71,118,230,.22);
+}
+
+.form-footer .inv-btn-sec {
+    padding: 10px 18px;
+    background: #f1f5fb;
+    color: #526482;
+    border-color: #e0e7f0;
+    font-size: 13px;
+}
+
+.form-footer .inv-btn-sec:hover {
+    background: #e7edf6;
+    color: #34435a;
+}
+
+/* ==============================
+   RESPONSIVE
+============================== */
+@media (max-width: 900px) {
     .form-row {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-  }
+}
 
-  @media (max-width: 768px) {
+@media (max-width: 768px) {
     .page-header {
-      padding: 20px;
-      margin-bottom: 18px;
+        padding: 20px;
+        margin-bottom: 18px;
     }
 
     .page-header h1 {
-      font-size: 23px;
+        font-size: 23px;
     }
 
     .inv-card {
-      padding: 17px;
-      border-radius: 13px;
+        padding: 18px;
+        border-radius: 13px;
     }
 
     .items-heading-row {
-      align-items: flex-start;
-      flex-direction: column;
+        align-items: flex-start;
+        flex-direction: column;
     }
-  }
 
-  @media (max-width: 480px) {
+    .items-table-container {
+        padding: 9px;
+    }
+}
+
+@media (max-width: 480px) {
     .page-header {
-      padding: 17px;
+        padding: 17px;
     }
 
     .page-header h1 {
-      font-size: 21px;
+        font-size: 21px;
     }
 
     .page-header p {
-      font-size: 13px;
+        font-size: 12px;
+    }
+
+    .inv-card {
+        padding: 15px;
     }
 
     .form-row {
-      grid-template-columns: 1fr;
-      gap: 14px;
+        grid-template-columns: 1fr;
+        gap: 14px;
     }
 
     .form-footer {
-      flex-direction: column;
-      align-items: stretch;
+        flex-direction: column;
+        align-items: stretch;
     }
 
     .form-footer .inv-btn,
     .form-footer .inv-btn-sec {
-      width: 100%;
+        width: 100%;
     }
-  }
+
+    .items-heading-row .inv-btn-sec {
+        width: 100%;
+    }
+}
 </style>
 {% endblock %}
+
 
 {% block content %}
 
 <div class="page-header">
-  <h1>Create Supplier Purchase Order</h1>
-  <p>Add supplier details, select the destination warehouse and enter products for your purchase order.</p>
+    <h1>Create Supplier Purchase Order</h1>
+    <p>Add supplier details, select the destination warehouse and enter products for your purchase order.</p>
 </div>
 
 <div class="inv-card">
 
-  <form method="post">
-    {% csrf_token %}
+    <form method="post">
+        {% csrf_token %}
 
-    <!-- Supplier Information -->
-    <h2 class="section-heading">Purchase Information</h2>
+        <!-- Supplier Information -->
+        <h2 class="section-heading">Purchase Information</h2>
 
-    <div class="form-row">
+        <div class="form-row">
 
-      <div class="form-group">
-        <label>Supplier</label>
-        <select name="supplier" required>
-          <option value="">-- Select Supplier --</option>
-          {% for s in suppliers %}
-          <option value="{{ s.id }}">{{ s.name }}</option>
-          {% endfor %}
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>Destination Warehouse</label>
-        <select name="warehouse" required>
-          <option value="">-- Select Warehouse --</option>
-          {% for w in warehouses %}
-          <option value="{{ w.id }}">{{ w.name }}</option>
-          {% endfor %}
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>Supplier Invoice #</label>
-        <input type="text" name="invoice_number" placeholder="Optional">
-      </div>
-
-    </div>
-
-    <hr class="section-divider">
-
-    <!-- Product Information -->
-    <div class="items-section">
-
-      <div class="items-heading-row">
-        <h2 class="section-heading" style="margin:0;">
-          Purchase Items
-        </h2>
-
-        <button type="button" class="inv-btn-sec" onclick="addRow()">
-          + Add Product Row
-        </button>
-      </div>
-
-      <div class="items-table-container">
-
-        <table class="items-table" id="itemsTable">
-
-          <thead>
-            <tr>
-              <th style="width:40%;">Product</th>
-              <th style="width:15%;">Ordered Qty</th>
-              <th style="width:20%;">Unit Price</th>
-              <th style="width:15%;">Tax Rate (%)</th>
-              <th style="width:10%;">Action</th>
-            </tr>
-          </thead>
-
-          <tbody id="itemsBody">
-
-            <tr>
-              <td>
-                <select name="product_id" required>
-                  <option value="">-- Select Product --</option>
-                  {% for prod in products %}
-                  <option value="{{ prod.id }}">{{ prod.name }} ({{ prod.sku }})</option>
-                  {% endfor %}
+            <div class="form-group">
+                <label>Supplier</label>
+                <select name="supplier" required>
+                    <option value="">-- Select Supplier --</option>
+                    {% for s in suppliers %}
+                    <option value="{{ s.id }}">{{ s.name }}</option>
+                    {% endfor %}
                 </select>
-              </td>
+            </div>
 
-              <td>
-                <input type="number" name="ordered_qty" min="1" required placeholder="0">
-              </td>
+            <div class="form-group">
+                <label>Destination Warehouse</label>
+                <select name="warehouse" required>
+                    <option value="">-- Select Warehouse --</option>
+                    {% for w in warehouses %}
+                    <option value="{{ w.id }}">{{ w.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
 
-              <td>
-                <input type="number" step="0.01" min="0" name="unit_purchase_price" required placeholder="0.00">
-              </td>
+            <div class="form-group">
+                <label>Supplier Invoice #</label>
+                <input
+                    type="text"
+                    name="invoice_number"
+                    placeholder="Optional"
+                >
+            </div>
 
-              <td>
-                <input type="number" step="0.01" min="0" name="tax_rate" placeholder="0.00">
-              </td>
+        </div>
 
-              <td>
-                <button type="button" class="delete-row-btn" onclick="removeRow(this)" title="Remove product"
-                  aria-label="Remove product">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
-                    <path d="M10 10v6M14 10v6" />
-                  </svg>
+        <hr class="section-divider">
+
+        <!-- Product Information -->
+        <div class="items-section">
+
+            <div class="items-heading-row">
+
+                <h2 class="section-heading" style="margin:0;">
+                    Purchase Items
+                </h2>
+
+                <button
+                    type="button"
+                    class="inv-btn-sec"
+                    onclick="addRow()"
+                >
+                    + Add Product Row
                 </button>
-              </td>
-            </tr>
 
-          </tbody>
+            </div>
 
-        </table>
+            <div class="items-table-container">
 
-      </div>
+                <table class="items-table" id="itemsTable">
 
-    </div>
+                    <thead>
+                        <tr>
+                            <th style="width:40%;">Product</th>
+                            <th style="width:15%;">Ordered Qty</th>
+                            <th style="width:20%;">Unit Price</th>
+                            <th style="width:15%;">Tax Rate (%)</th>
+                            <th style="width:10%;">Action</th>
+                        </tr>
+                    </thead>
 
-    <hr class="section-divider">
+                    <tbody id="itemsBody">
 
-    <!-- Notes -->
-    <div class="form-group">
-      <label>Notes</label>
-      <textarea name="notes" rows="2" placeholder="Optional delivery or payment notes"></textarea>
-    </div>
+                        <tr>
+                            <td>
+                                <select name="product_id" required>
+                                    <option value="">-- Select Product --</option>
+                                    {% for prod in products %}
+                                    <option value="{{ prod.id }}">
+                                        {{ prod.name }} ({{ prod.sku }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </td>
 
-    <!-- Actions -->
-    <div class="form-footer">
+                            <td>
+                                <input
+                                    type="number"
+                                    name="ordered_qty"
+                                    min="1"
+                                    required
+                                    placeholder="0"
+                                >
+                            </td>
 
-      <button type="submit" class="inv-btn">
-        Save Purchase Order
-      </button>
+                            <td>
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    name="unit_purchase_price"
+                                    required
+                                    placeholder="0.00"
+                                >
+                            </td>
 
-      <a href="{% url 'supplier_purchase_list' %}" class="inv-btn-sec">
-        Cancel
-      </a>
+                            <td>
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    name="tax_rate"
+                                    placeholder="0.00"
+                                >
+                            </td>
 
-    </div>
+                            <td>
+                                <button
+                                    type="button"
+                                    class="delete-row-btn"
+                                    onclick="removeRow(this)"
+                                    title="Remove product"
+                                    aria-label="Remove product"
+                                >
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
+                                        <path d="M10 10v6M14 10v6" />
+                                    </svg>
+                                </button>
+                            </td>
+                        </tr>
 
-  </form>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <hr class="section-divider">
+
+        <!-- Notes -->
+        <div class="form-group">
+            <label>Notes</label>
+            <textarea
+                name="notes"
+                rows="2"
+                placeholder="Optional delivery or payment notes"
+            ></textarea>
+        </div>
+
+        <!-- Actions -->
+        <div class="form-footer">
+
+            <button type="submit" class="inv-btn">
+                Save Purchase Order
+            </button>
+
+            <a href="{% url 'supplier_purchase_list' %}" class="inv-btn-sec">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
 
 </div>
 
+
 <script>
-  function updateDeleteButtons() {
+function updateDeleteButtons() {
+
     const body = document.getElementById('itemsBody');
     const deleteButtons = body.querySelectorAll('.delete-row-btn');
 
     deleteButtons.forEach(button => {
-      button.disabled = body.rows.length === 1;
+        button.disabled = body.rows.length === 1;
     });
-  }
+}
 
-  function addRow() {
+
+function addRow() {
+
     const body = document.getElementById('itemsBody');
     const row = body.rows[0].cloneNode(true);
 
     row.querySelectorAll('input').forEach(el => {
-      el.value = '';
+        el.value = '';
     });
 
     row.querySelectorAll('select').forEach(el => {
-      el.selectedIndex = 0;
+        el.selectedIndex = 0;
     });
 
     body.appendChild(row);
-    updateDeleteButtons();
-  }
 
-  function removeRow(btn) {
+    updateDeleteButtons();
+}
+
+
+function removeRow(btn) {
+
     const body = document.getElementById('itemsBody');
 
     if (body.rows.length > 1) {
-      btn.closest('tr').remove();
+        btn.closest('tr').remove();
     }
 
     updateDeleteButtons();
-  }
+}
 
-  // Set initial button state
-  updateDeleteButtons();
+
+// Set initial delete-button state.
+updateDeleteButtons();
 </script>
 
 {% endblock %}
-```

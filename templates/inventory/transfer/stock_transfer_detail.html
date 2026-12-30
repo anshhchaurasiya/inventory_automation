@@ -1,30 +1,497 @@
+
 {% extends "base.html" %}
-{% block content %}
+
+{% block title %}Stock Transfer Details{% endblock %}
+
+{% block extra_css %}
 <style>
-  .inv-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; }
-  .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 12px 0 20px; font-size: 14px; }
-  .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-  .inv-table th, .inv-table td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
-  .inv-table th { background: #f9fafb; }
-  .inv-table input { width: 85px; padding: 6px; border: 1px solid #d1d5db; border-radius: 6px; }
-  .inv-btn { background: #2563eb; color: #fff; padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer; font-size: 14px; }
-  .inv-btn-green { background: #16a34a; color: #fff; padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer; font-size: 14px; }
-  .inv-btn-sec { background: #e5e7eb; color: #111827; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 14px; }
+  /* Page Header */
+  .page-header {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+    padding: 24px 28px;
+    background: linear-gradient(120deg, #eef3ff 0%, #e6f8f7 100%);
+    border: 1px solid #dce7fa;
+    border-radius: 16px;
+  }
+
+  .page-header .header-content {
+    position: relative;
+    padding-left: 15px;
+  }
+
+  .page-header .header-content::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 4px;
+    bottom: 4px;
+    width: 5px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #4776e6, #20b7a4);
+  }
+
+  .page-header h1 {
+    margin: 0 0 8px;
+    font-size: 23px;
+    font-weight: 800;
+    color: #172554;
+    letter-spacing: -0.5px;
+  }
+
+  .page-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+  }
+
+  /* Back Button */
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 17px;
+    background: linear-gradient(135deg, #315fe8, #4779f5);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 5px 12px rgba(49, 95, 232, 0.16);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .back-btn:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(49, 95, 232, 0.25);
+  }
+
+  /* Transfer Information */
+  .request-info {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .request-info > div {
+    min-width: 0;
+    padding: 21px;
+    background: #fff;
+    border: 1px solid #e5eaf2;
+    border-radius: 13px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.035);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .request-info > div:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+  }
+
+  .info-label {
+    margin-bottom: 10px;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+  }
+
+  .info-value {
+    color: #172554;
+    font-size: 15px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+  }
+
+  /* Status */
+  .request-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #eef2f7;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+
+  .request-status.draft {
+    background: #eef2f7;
+    color: #475569;
+    border-color: #e2e8f0;
+  }
+
+  .request-status.in_transit,
+  .request-status.partially_received {
+    background: #fff7df;
+    color: #946200;
+    border-color: #f5dfa0;
+  }
+
+  .request-status.received,
+  .request-status.completed {
+    background: #dcfce7;
+    color: #15803d;
+    border-color: #bbf7d0;
+  }
+
+  .request-status.cancelled,
+  .request-status.rejected {
+    background: #fee2e2;
+    color: #b91c1c;
+    border-color: #fecaca;
+  }
+
+  /* Products Panel */
+  .products-container {
+    width: 100%;
+    padding: 25px;
+    background: #fff;
+    border: 1px solid #e3e9f2;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.045);
+    overflow-x: auto;
+  }
+
+  .products-container h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 22px;
+    color: #172554;
+    font-size: 19px;
+    font-weight: 750;
+  }
+
+  .products-container h2::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 24px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #4779f5, #16b8a6);
+  }
+
+  /* Product Table */
+  .request-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .request-table th,
+  .request-table td {
+    padding: 15px 14px;
+    text-align: left;
+    border-bottom: 1px solid #edf0f6;
+  }
+
+  .request-table th {
+    background: #edf3ff;
+    color: #3c568e;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+  }
+
+  .request-table th:first-child {
+    border-radius: 9px 0 0 9px;
+  }
+
+  .request-table th:last-child {
+    border-radius: 0 9px 9px 0;
+  }
+
+  .request-table td {
+    color: #475569;
+    font-size: 14px;
+    transition: background 0.15s ease;
+  }
+
+  .request-table tbody tr {
+    transition: background 0.2s ease;
+  }
+
+  .request-table tbody tr:hover td {
+    background: #f5f8ff;
+  }
+
+  .request-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* Serial Number */
+  .serial-number {
+    color: #94a3b8 !important;
+    font-size: 13px !important;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Product Name */
+  .product-name {
+    color: #1e3a8a !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+  }
+
+  .product-sku {
+    color: #64748b !important;
+    font-size: 13px !important;
+    font-weight: 600;
+  }
+
+  /* Dispatched and Received Quantities */
+  .dispatched-qty,
+  .received-qty {
+    color: #15803d !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Damaged Quantity */
+  .damaged-qty {
+    color: #334155 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Accept Now and Damaged Now Inputs */
+  .request-table td input {
+    display: block;
+    width: 85px;
+    min-width: 75px;
+    height: 40px;
+    padding: 6px 2px;
+    border: 1px solid transparent;
+    border-radius: 0;
+    outline: none;
+    background: transparent;
+    box-shadow: none;
+    color: #1d2d49;
+    font-size: 16px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    box-sizing: border-box;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+
+  .request-table td input::placeholder {
+    color: #a0aec0;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 1;
+  }
+
+  .request-table td input:focus {
+    border: 1px solid transparent;
+    border-bottom: 2px solid #3267e9;
+    border-radius: 0;
+    outline: none;
+    background: #f4f7ff;
+    box-shadow: none;
+  }
+
+  /* Empty State */
+  .empty-message {
+    padding: 38px 20px !important;
+    color: #64748b !important;
+    text-align: center !important;
+    background: #f8faff;
+    border-radius: 8px;
+  }
+
+  /* Actions */
+  .request-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 11px;
+    margin-top: 24px;
+  }
+
+  .approve-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 19px;
+    background: linear-gradient(135deg, #15803d, #16a34a);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 11px rgba(22, 163, 74, 0.15);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .approve-btn:hover {
+    background: linear-gradient(135deg, #166534, #15803d);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(22, 163, 74, 0.22);
+  }
+
+  .back-list-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 17px;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background 0.2s ease;
+  }
+
+  .back-list-btn:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+  }
+
+  /* Responsive */
+  @media (max-width: 1000px) {
+    .request-info {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .page-header {
+      align-items: flex-start;
+      padding: 21px;
+    }
+
+    .page-header h1 {
+      font-size: 23px;
+    }
+
+    .request-info {
+      grid-template-columns: 1fr;
+      gap: 13px;
+    }
+
+    .request-info > div {
+      padding: 18px;
+    }
+
+    .products-container {
+      padding: 16px;
+      border-radius: 12px;
+    }
+
+    .products-container h2 {
+      font-size: 17px;
+    }
+
+    .request-table th,
+    .request-table td {
+      padding: 13px 10px;
+    }
+
+    .request-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .approve-btn,
+    .back-list-btn {
+      width: 100%;
+    }
+  }
 </style>
+{% endblock %}
 
-<div class="inv-card">
-  <h2>Stock Transfer #{{ transfer.id }}</h2>
 
-  <div class="meta-grid">
-    <div><strong>From:</strong><br>{{ transfer.source_outlet.name }}</div>
-    <div><strong>To:</strong><br>{{ transfer.destination_outlet.name }}</div>
-    <div><strong>Status:</strong><br>{{ transfer.get_status_display }}</div>
-    <div><strong>Linked Request:</strong><br>{% if transfer.outlet_request %}Req #{{ transfer.outlet_request.id }}{% else %}-{% endif %}</div>
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+
+  <div class="header-content">
+    <h1>Stock Transfer #{{ transfer.id }}</h1>
+    <p>Review transfer details and manage stock receipt.</p>
   </div>
 
-  <table class="inv-table">
+  <a href="{% url 'stock_transfer_list' %}" class="back-btn">
+    Back to List
+  </a>
+
+</div>
+
+
+<!-- Transfer Information -->
+<div class="request-info">
+
+  <div>
+    <div class="info-label">Source Outlet</div>
+    <div class="info-value">
+      {{ transfer.source_outlet.name }}
+    </div>
+  </div>
+
+  <div>
+    <div class="info-label">Destination Outlet</div>
+    <div class="info-value">
+      {{ transfer.destination_outlet.name }}
+    </div>
+  </div>
+
+  <div>
+    <div class="info-label">Transfer Status</div>
+    <div>
+      <span class="request-status {{ transfer.status|lower }}">
+        {{ transfer.get_status_display }}
+      </span>
+    </div>
+  </div>
+
+  <div>
+    <div class="info-label">Linked Request</div>
+    <div class="info-value">
+      {% if transfer.outlet_request %}
+        Req #{{ transfer.outlet_request.id }}
+      {% else %}
+        -
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+
+<!-- Transfer Products -->
+<div class="products-container">
+
+  <h2>Transfer Products</h2>
+
+  <table class="request-table">
+
     <thead>
       <tr>
+        <th>S.No.</th>
         <th>Product</th>
         <th>Dispatched</th>
         <th>Received</th>
@@ -40,75 +507,215 @@
     </thead>
 
     <tbody>
+
       {% for item in transfer.items.all %}
-      <tr>
-        <td>{{ item.product.name }} ({{ item.product.sku }})</td>
-        <td>{{ item.dispatched_qty }}</td>
-        <td>{{ item.received_qty }}</td>
-        <td>{{ item.damaged_qty }}</td>
+
+      <tr data-dispatched="{{ item.dispatched_qty }}"
+          data-received="{{ item.received_qty }}"
+          data-damaged="{{ item.damaged_qty }}">
+
+        <td class="serial-number">
+          {{ forloop.counter }}
+        </td>
+
+        <td>
+          <span class="product-name">
+            {{ item.product.name }}
+          </span>
+          <br>
+          <span class="product-sku">
+            {{ item.product.sku }}
+          </span>
+        </td>
+
+        <td class="dispatched-qty">
+          {{ item.dispatched_qty }}
+        </td>
+
+        <td class="received-qty">
+          {{ item.received_qty }}
+        </td>
+
+        <td class="damaged-qty">
+          {{ item.damaged_qty }}
+        </td>
 
         {% if transfer.status == 'IN_TRANSIT' or transfer.status == 'PARTIALLY_RECEIVED' %}
           {% if request.user.role == 'Admin' or request.user.role == 'Manager' and request.user.outlet_id == transfer.destination_outlet_id %}
+
             <td>
-              <input type="number" name="accepted_{{ item.id }}" min="0" value="0" form="verify-transfer-form">
+              <input
+                type="number"
+                name="accepted_{{ item.id }}"
+                class="transfer-quantity-input"
+                min="0"
+                step="1"
+                placeholder="0"
+                data-quantity-type="accepted"
+                form="verify-transfer-form"
+              >
             </td>
+
             <td>
-              <input type="number" name="damaged_{{ item.id }}" min="0" value="0" form="verify-transfer-form">
+              <input
+                type="number"
+                name="damaged_{{ item.id }}"
+                class="transfer-quantity-input"
+                min="0"
+                step="1"
+                placeholder="0"
+                data-quantity-type="damaged"
+                form="verify-transfer-form"
+              >
             </td>
+
           {% endif %}
         {% endif %}
+
       </tr>
+
+      {% empty %}
+
+      <tr>
+        <td colspan="7" class="empty-message">
+          No products found in this transfer.
+        </td>
+      </tr>
+
       {% endfor %}
+
     </tbody>
+
   </table>
 
-  {% if transfer.status == 'IN_TRANSIT' or transfer.status == 'PARTIALLY_RECEIVED' %}
-    {% if request.user.role == 'Admin' or request.user.role == 'Manager' and request.user.outlet_id == transfer.destination_outlet_id %}
-      <form id="verify-transfer-form" method="post" action="{% url 'stock_transfer_verify' transfer.id %}">
-        {% csrf_token %}
-        <button type="submit" class="inv-btn-green">Verify Receipt</button>
-      </form>
-    {% endif %}
-  {% endif %}
 
-  <div style="display:flex; gap:10px;">
-    <a href="{% url 'stock_transfer_list' %}" class="inv-btn-sec">Back to List</a>
+  <!-- Actions -->
+  <div class="request-actions">
+
+    {% if transfer.status == 'IN_TRANSIT' or transfer.status == 'PARTIALLY_RECEIVED' %}
+      {% if request.user.role == 'Admin' or request.user.role == 'Manager' and request.user.outlet_id == transfer.destination_outlet_id %}
+
+        <form id="verify-transfer-form"
+              method="post"
+              action="{% url 'stock_transfer_verify' transfer.id %}">
+
+          {% csrf_token %}
+
+          <button type="submit" class="approve-btn">
+            Verify Receipt
+          </button>
+
+        </form>
+
+      {% endif %}
+    {% endif %}
+
+    <a href="{% url 'stock_transfer_list' %}" class="back-list-btn">
+      Back to List
+    </a>
+
   </div>
 
-  {% if transfer.status == 'DRAFT'%}
+
+  <!-- Dispatch Action -->
+  {% if transfer.status == 'DRAFT' %}
     {% if transfer.source_outlet_id == request.user.outlet_id or request.user.role == 'Admin' %}
-      <form method="post" action="{% url 'stock_transfer_dispatch' transfer.id %}" style="margin-top: 12px;">
+
+      <form method="post"
+            action="{% url 'stock_transfer_dispatch' transfer.id %}"
+            style="margin-top: 12px;">
+
         {% csrf_token %}
-        <button type="submit" class="inv-btn">Dispatch from {{transfer.source_outlet.name}}</button>
+
+        <button type="submit" class="approve-btn">
+          Dispatch from {{ transfer.source_outlet.name }}
+        </button>
+
       </form>
+
     {% endif %}
   {% endif %}
+
 </div>
 
+
+<!-- Receipt Quantity Validation -->
 <script>
   const verifyForm = document.getElementById('verify-transfer-form');
 
   if (verifyForm) {
+
     verifyForm.addEventListener('submit', function(event) {
 
-      const quantityInputs = document.querySelectorAll(
-        'input[name^="accepted_"], input[name^="damaged_"]'
+      const rows = document.querySelectorAll(
+        '.request-table tbody tr[data-dispatched]'
       );
 
       let hasQuantity = false;
+      let hasInvalidQuantity = false;
 
-      quantityInputs.forEach(function(input) {
-        if (Number(input.value) > 0) {
+      rows.forEach(function(row) {
+
+        const dispatched = Number(row.dataset.dispatched) || 0;
+        const received = Number(row.dataset.received) || 0;
+        const damaged = Number(row.dataset.damaged) || 0;
+
+        const acceptedInput = row.querySelector(
+          'input[data-quantity-type="accepted"]'
+        );
+
+        const damagedInput = row.querySelector(
+          'input[data-quantity-type="damaged"]'
+        );
+
+        if (!acceptedInput || !damagedInput) {
+          return;
+        }
+
+        const acceptedNow = Number(acceptedInput.value) || 0;
+        const damagedNow = Number(damagedInput.value) || 0;
+
+        if (acceptedNow > 0 || damagedNow > 0) {
           hasQuantity = true;
         }
+
+        const remainingQuantity = dispatched - (received + damaged);
+        const newlyRecordedQuantity = acceptedNow + damagedNow;
+
+        if (
+          acceptedNow < 0 ||
+          damagedNow < 0 ||
+          acceptedNow > dispatched ||
+          damagedNow > dispatched ||
+          newlyRecordedQuantity > remainingQuantity
+        ) {
+          hasInvalidQuantity = true;
+        }
+
       });
 
       if (!hasQuantity) {
         event.preventDefault();
-        alert('Please enter Accept Now or Damaged Now quantity before verifying.');
+
+        alert(
+          'Please enter an Accept Now or Damaged Now quantity before verifying.'
+        );
+
+        return;
+      }
+
+      if (hasInvalidQuantity) {
+        event.preventDefault();
+
+        alert(
+          'Accept Now / Damaged Now quantity cannot be greater than the remaining dispatched quantity.'
+        );
+
+        return;
       }
 
     });
+
   }
 </script>
 
