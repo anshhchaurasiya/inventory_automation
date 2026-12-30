@@ -32,9 +32,12 @@ def stock_transfer_list(request):
             return HttpResponseForbidden("You don't have any outlet assigned.")
 
         transfers = StockTransfer.objects.filter(
-            Q(source_outlet_id=request.user.outlet_id) |
-            Q(destination_outlet_id=request.user.outlet_id)
-        )
+    Q(source_outlet_id=request.user.outlet_id) |
+    (
+        Q(destination_outlet_id=request.user.outlet_id) &
+        ~Q(status='DRAFT')
+    )
+)
 
     else:
         return HttpResponseForbidden("You are not allowed to access stock transfers.")
