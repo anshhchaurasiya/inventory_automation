@@ -1,5 +1,6 @@
 
 from django.contrib import messages
+import uuid
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.http import HttpResponseForbidden
@@ -80,6 +81,7 @@ def outlet_request_create(request):
             return redirect('outlet_request_create')
 
         outlet_req = OutletRequest.objects.create(
+            request_number=f"REQ-{uuid.uuid4().hex[:10].upper()}",
             outlet=request.user.outlet,
             status='PENDING',
             notes=notes,

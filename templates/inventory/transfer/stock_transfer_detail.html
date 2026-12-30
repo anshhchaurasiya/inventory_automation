@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .inv-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; }
+  .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 12px 0 20px; font-size: 14px; }
+  .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  .inv-table th, .inv-table td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
+  .inv-table th { background: #f9fafb; }
+  .inv-table input { width: 85px; padding: 6px; border: 1px solid #d1d5db; border-radius: 6px; }
+  .inv-btn { background: #2563eb; color: #fff; padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer; font-size: 14px; }
+  .inv-btn-green { background: #16a34a; color: #fff; padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer; font-size: 14px; }
+  .inv-btn-sec { background: #e5e7eb; color: #111827; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 14px; }
+</style>
+
+<div class="inv-card">
+  <h2>Stock Transfer #{{ transfer.id }}</h2>
+
+  <div class="meta-grid">
+    <div><strong>From:</strong><br>{{ transfer.source_outlet.name }}</div>
+    <div><strong>To:</strong><br>{{ transfer.destination_outlet.name }}</div>
+    <div><strong>Status:</strong><br>{{ transfer.get_status_display }}</div>
+    <div><strong>Linked Request:</strong><br>{% if transfer.outlet_request %}Req #{{ transfer.outlet_request.id }}{% else %}-{% endif %}</div>
+  </div>
+
+  <table class="inv-table">
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Dispatched</th>
+        <th>Received</th>
+        <th>Damaged</th>
+
+        {% if transfer.status == 'IN_TRANSIT' or transfer.status == 'PARTIALLY_RECEIVED' %}
+          {% if request.user.role == 'Admin' or request.user.role == 'Manager' and request.user.outlet_id == transfer.destination_outlet_id %}
+            <th>Accept Now</th>
+            <th>Damaged Now</th>
+          {% endif %}
+        {% endif %}
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for item in transfer.items.all %}
+      <tr>
+        <td>{{ item.product.name }} ({{ item.product.sku }})</td>
+        <td>{{ item.dispatched_qty }}</td>
+        <td>{{ item.received_qty }}</td>
+        <td>{{ item.damaged_qty }}</td>
+
+        {% if transfer.status == 'IN_TRANSIT' or transfer.status == 'PARTIALLY_RECEIVED' %}
+          {% if request.user.role == 'Admin' or request.user.role == 'Manager' and request.user.outlet_id == transfer.destination_outlet_id %}
+            <td>
+              <input type="number" name="accepted_{{ item.id }}" min="0" value="0" form="verify-transfer-form">
+            </td>
+            <td>
+              <input type="number" name="damaged_{{ item.id }}" min="0" value="0" form="verify-transfer-form">
+            </td>
+          {% endif %}
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if transfer.status == 'IN_TRANSIT' or transfer.status == 'PARTIALLY_RECEIVED' %}
+    {% if request.user.role == 'Admin' or request.user.role == 'Manager' and request.user.outlet_id == transfer.destination_outlet_id %}
+      <form id="verify-transfer-form" method="post" action="{% url 'stock_transfer_verify' transfer.id %}">
+        {% csrf_token %}
+        <button type="submit" class="inv-btn-green">Verify Receipt</button>
+      </form>
+    {% endif %}
+  {% endif %}
+
+  <div style="display:flex; gap:10px;">
+    <a href="{% url 'stock_transfer_list' %}" class="inv-btn-sec">Back to List</a>
+  </div>
+
+  {% if transfer.status == 'DRAFT'%}
+    {% if transfer.source_outlet_id == request.user.outlet_id or request.user.role == 'Admin' %}
+      <form method="post" action="{% url 'stock_transfer_dispatch' transfer.id %}" style="margin-top: 12px;">
+        {% csrf_token %}
+        <button type="submit" class="inv-btn">Dispatch from {{transfer.source_outlet.name}}</button>
+      </form>
+    {% endif %}
+  {% endif %}
+</div>
+
+<script>
+  const verifyForm = document.getElementById('verify-transfer-form');
+
+  if (verifyForm) {
+    verifyForm.addEventListener('submit', function(event) {
+
+      const quantityInputs = document.querySelectorAll(
+        'input[name^="accepted_"], input[name^="damaged_"]'
+      );
+
+      let hasQuantity = false;
+
+      quantityInputs.forEach(function(input) {
+        if (Number(input.value) > 0) {
+          hasQuantity = true;
+        }
+      });
+
+      if (!hasQuantity) {
+        event.preventDefault();
+        alert('Please enter Accept Now or Damaged Now quantity before verifying.');
+      }
+
+    });
+  }
+</script>
+
+{% endblock %}

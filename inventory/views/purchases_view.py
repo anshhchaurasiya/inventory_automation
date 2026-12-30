@@ -1,7 +1,5 @@
 from decimal import Decimal
 import uuid
-from django.forms.models import model_to_dict
-from pprint import pprint
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -15,7 +13,6 @@ from inventory.services import receive_supplier_purchase
 
 @login_required
 def supplier_purchase_list(request):
-    print("list page")
     purchases = (
         SupplierPurchase.objects.select_related('supplier', 'warehouse', 'created_by')
         .order_by('-created_at')
@@ -85,27 +82,12 @@ def supplier_purchase_create(request):
 
 @login_required
 def supplier_purchase_detail(request, purchase_id):
-    print("purchase detail")
     purchase = get_object_or_404(
         SupplierPurchase.objects.select_related('supplier', 'warehouse', 'created_by')
         .prefetch_related('items__product'),
         pk=purchase_id,
     )
-    full_data = {
-    "purchase": model_to_dict(purchase),
-    "supplier": model_to_dict(purchase.supplier) if purchase.supplier else None,
-    "warehouse": model_to_dict(purchase.warehouse) if purchase.warehouse else None,
-    "created_by": model_to_dict(purchase.created_by) if purchase.created_by else None,
-    "items": [
-        {
-            **model_to_dict(item),
-            "product": model_to_dict(item.product)
-        }
-        for item in purchase.items.all()
-    ]
-}
 
-    pprint(full_data)
     return render(
         request,
         'inventory/purchase/supplier_purchase_detail.html',
@@ -116,7 +98,6 @@ def supplier_purchase_detail(request, purchase_id):
 @login_required
 def supplier_purchase_receive(request, purchase_id):
     purchase = get_object_or_404(SupplierPurchase, pk=purchase_id)
-    print("purchase_receive")
     if request.method == 'POST':
         invoice_number = request.POST.get('invoice_number', '').strip()
         purchased_at = request.POST.get('purchased_at', '').strip()
@@ -141,7 +122,6 @@ def supplier_purchase_receive(request, purchase_id):
                     'accepted_qty': accepted,
                     'damaged_qty': damaged,
                 })
-        print(received_items)
         try:
             receive_supplier_purchase(purchase.id, received_items, request.user)
             messages.success(request, f'Stock received for purchase order #{purchase.id}.')

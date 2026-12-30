@@ -3,6 +3,7 @@ from inventory.views import SupplierView, SupplierDetailView
 from inventory.views.product_view import ProductView, add_existing_product
 from .views import supplier_purchase_list,supplier_purchase_create,supplier_purchase_detail,supplier_purchase_receive
 from .views import outlet_request_list,outlet_request_create,outlet_request_detail,outlet_request_approve
+from .views import stock_transfer_list,stock_transfer_create,stock_transfer_detail,stock_transfer_dispatch,stock_transfer_verify
 
 urlpatterns = [
     path('suppliers/', SupplierView.as_view(), name='supplier-list'),
@@ -22,6 +23,13 @@ urlpatterns = [
     path('requests/create/', outlet_request_create, name='outlet_request_create'),
     path('requests/<int:request_id>/', outlet_request_detail, name='outlet_request_detail'),
     path('requests/<int:request_id>/approve/', outlet_request_approve, name='outlet_request_approve'),
+
+
+    path('transfers/', stock_transfer_list, name='stock_transfer_list'),
+    path('transfers/create/', stock_transfer_create, name='stock_transfer_create'),
+    path('transfers/<int:transfer_id>/', stock_transfer_detail, name='stock_transfer_detail'),
+    path('transfers/<int:transfer_id>/dispatch/', stock_transfer_dispatch, name='stock_transfer_dispatch'),
+    path('transfers/<int:transfer_id>/verify/', stock_transfer_verify, name='stock_transfer_verify'),
 
 
 

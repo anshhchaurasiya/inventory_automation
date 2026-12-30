@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .inv-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .inv-btn { background: #2563eb; color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 14px; border: none; cursor: pointer; }
+  .inv-btn:hover { background: #1d4ed8; }
+  .inv-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+  .inv-table th, .inv-table td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
+  .inv-table th { background: #f9fafb; font-weight: 600; }
+  .badge { padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; background: #e5e7eb; color: #111827; }
+</style>
+
+<div class="inv-header">
+  <h2>Stock Transfers</h2>
+  <a href="{% url 'stock_transfer_create' %}" class="inv-btn">+ New Transfer</a>
+</div>
+
+<table class="inv-table">
+  <thead>
+    <tr>
+      <th>Transfer #</th>
+      <th>From</th>
+      <th>To</th>
+      <th>Linked Request</th>
+      <th>Status</th>
+      <th>Created</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in transfers %}
+    <tr>
+      <td><strong>#{{ t.id }}</strong></td>
+      <td>{{ t.source_outlet.name }}</td>
+      <td>{{ t.destination_outlet.name }}</td>
+      <td>{% if t.outlet_request %}Req #{{ t.outlet_request.id }}{% else %}-{% endif %}</td>
+      <td><span class="badge">{{ t.get_status_display }}</span></td>
+      <td>{{ t.created_at|date:"d M Y, H:i" }}</td>
+      <td><a href="{% url 'stock_transfer_detail' t.id %}">View / Action</a></td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="7" style="text-align:center; color:#6b7280;">No stock transfers yet.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
