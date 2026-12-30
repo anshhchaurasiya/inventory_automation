@@ -16,8 +16,8 @@ from inventory.models import (
     StockTransferItem,
 )
 from inventory.services import dispatch_stock_transfer, verify_stock_transfer
-
-
+from django.views import View
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q
 
 
@@ -56,14 +56,123 @@ def stock_transfer_list(request):
         {'transfers': transfers},
     )
 
-
-
 @login_required
-def stock_transfer_create(request):
-    if request.user.role not in ["Manager","Admin"]:
-        return HttpResponseForbidden("You are not allowed to access this request.")
+def stock_transfer_list(request):
 
-    if request.method == 'POST':
+    if request.user.role == "Admin":
+        transfers = StockTransfer.objects.all()
+
+    elif request.user.role == "Manager":
+        if request.user.outlet_id is None:
+            return HttpResponseForbidden("You don't have any outlet assigned.")
+
+        transfers = StockTransfer.objects.filter(
+            Q(source_outlet_id=request.user.outlet_id) |
+            (
+                Q(destination_outlet_id=request.user.outlet_id) &
+                ~Q(status='DRAFT')
+            )
+        )
+
+    else:
+        return HttpResponseForbidden("You are not allowed to access stock transfers.")
+
+    # Status filter
+    selected_status = request.GET.get('status', '')
+
+    if selected_status in dict(StockTransfer.STATUS_CHOICES):
+        transfers = transfers.filter(status=selected_status)
+    else:
+        selected_status = ''
+
+    transfers = (
+        transfers.select_related(
+            'source_outlet', 'destination_outlet', 'outlet_request',
+            'dispatched_by', 'received_by'
+        )
+        .order_by('-created_at')
+    )
+
+    return render(
+        request,
+        'inventory/transfer/stock_transfer_list.html',
+        {
+            'transfers': transfers,
+            'status_choices': StockTransfer.STATUS_CHOICES,
+            'selected_status': selected_status,
+        },
+    )
+
+
+
+class StockTransferCreateView(LoginRequiredMixin, View):
+
+    def get(self, request):
+
+        approved_requests = OutletRequest.objects.filter(
+            status='APPROVED'
+        ).select_related('outlet')
+
+        if request.user.role == "Admin":
+
+            outlet_id = 3  # Minal Warehouse
+
+            products = Product.objects.filter(
+                stocks__outlet_id=outlet_id
+            ).annotate(
+                stock_quantity=F('stocks__quantity'),
+                stock_damaged_quantity=F("stocks__damaged_quantity")
+            ).order_by('name')
+
+            context = {
+                "source_outlet": Outlet.objects.filter(
+                    id=outlet_id
+                ).first(),
+                "destination_outlets": Outlet.objects.exclude(
+                    id=outlet_id
+                ).order_by('name'),
+                "products": products,
+                "approved_requests": approved_requests,
+            }
+
+        else:  # Manager
+
+            if request.user.outlet_id is None:
+                return HttpResponseForbidden(
+                    "You are not allowed to create transfer as u dont have any outlet assigned under you."
+                )
+
+            outlet_id = request.user.outlet_id
+
+            products = Product.objects.filter(
+                stocks__outlet_id=outlet_id
+            ).annotate(
+                stock_quantity=F('stocks__quantity'),
+                stock_damaged_quantity=F("stocks__damaged_quantity")
+            ).order_by('name')
+
+            context = {
+                "source_outlet": Outlet.objects.get(id=outlet_id),
+                "destination_outlets": Outlet.objects.exclude(
+                    id=outlet_id
+                ).order_by('name'),
+                "products": products,
+                "approved_requests": approved_requests,
+            }
+
+        return render(
+            request,
+            'inventory/transfer/stock_transfer_create.html',
+            context
+        )
+
+    def post(self, request):
+
+        if request.user.role not in ["Manager", "Admin"]:
+            return HttpResponseForbidden(
+                "You are not allowed to access this request."
+            )
+
         source_outlet_id = request.POST.get('source_outlet')
         destination_outlet_id = request.POST.get('destination_outlet')
         outlet_request_id = request.POST.get('outlet_request') or None
@@ -74,34 +183,57 @@ def stock_transfer_create(request):
         unit_costs = request.POST.getlist('unit_cost')
 
         # Validate submitted item data before database insertion
-        if not (len(product_ids) == len(dispatched_qtys) == len(unit_costs)):
-            messages.error(request, 'Invalid transfer item data. Please try again.')
+        if not (
+            len(product_ids) == len(dispatched_qtys) == len(unit_costs)
+        ):
+            messages.error(
+                request,
+                'Invalid transfer item data. Please try again.'
+            )
             return redirect('stock_transfer_create')
 
-        if len([i for i in product_ids if i]) != len(set(i for i in product_ids if i)): #each entry should have unique products
-            messages.error(request, 'Invalid transfer item data. Please try again.')
+        if len([i for i in product_ids if i]) != len(
+            set(i for i in product_ids if i)
+        ):
+            messages.error(
+                request,
+                'Invalid transfer item data. Please try again.'
+            )
             return redirect('stock_transfer_create')
 
         if not source_outlet_id or not destination_outlet_id or not product_ids:
-            messages.error(request, 'Source, destination, and at least one product are required.')
+            messages.error(
+                request,
+                'Source, destination, and at least one product are required.'
+            )
             return redirect('stock_transfer_create')
 
         if source_outlet_id == destination_outlet_id:
-            messages.error(request, 'Source and destination outlets cannot be the same.')
+            messages.error(
+                request,
+                'Source and destination outlets cannot be the same.'
+            )
             return redirect('stock_transfer_create')
 
         # Prepare valid items before creating the transfer
         valid_items = []
 
-        for prod_id, qty, cost in zip(product_ids, dispatched_qtys, unit_costs):
+        for prod_id, qty, cost in zip(
+            product_ids, dispatched_qtys, unit_costs
+        ):
+
             if not prod_id or not qty:
                 continue
 
             try:
                 qty_int = int(qty)
                 unit_cost = Decimal(cost or '0.00')
+
             except (ValueError, ArithmeticError):
-                messages.error(request, 'Invalid transfer item data. Please try again.')
+                messages.error(
+                    request,
+                    'Invalid transfer item data. Please try again.'
+                )
                 return redirect('stock_transfer_create')
 
             if qty_int <= 0:
@@ -114,13 +246,17 @@ def stock_transfer_create(request):
             })
 
         if not valid_items:
-            messages.error(request, 'Please add at least one valid product row.')
+            messages.error(
+                request,
+                'Please add at least one valid product row.'
+            )
             return redirect('stock_transfer_create')
 
         # Create transfer and items only after validation
         with transaction.atomic():
+
             transfer = StockTransfer.objects.create(
-                transfer_number= f"TR-{timezone.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}",
+                transfer_number=f"TR-{timezone.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}",
                 source_outlet_id=source_outlet_id,
                 destination_outlet_id=destination_outlet_id,
                 outlet_request_id=outlet_request_id,
@@ -131,6 +267,7 @@ def stock_transfer_create(request):
             )
 
             for item in valid_items:
+
                 StockTransferItem.objects.create(
                     transfer=transfer,
                     product_id=item['product_id'],
@@ -138,51 +275,16 @@ def stock_transfer_create(request):
                     unit_cost=item['unit_cost'],
                 )
 
-        messages.success(request, f'Stock transfer #{transfer.id} created as DRAFT.')
-        return redirect('stock_transfer_detail', transfer_id=transfer.id)
+        messages.success(
+            request,
+            f'Stock transfer #{transfer.id} created as DRAFT.'
+        )
 
-    approved_requests = OutletRequest.objects.filter(status='APPROVED').select_related('outlet')
+        return redirect(
+            'stock_transfer_detail',
+            transfer_id=transfer.id
+        )
 
-    outlet_id=None
-    if request.user.role=="Admin":
-        outlet_id=3 # Minal Warehouse
-        products = Product.objects.filter(
-            stocks__outlet_id=outlet_id
-        ).annotate(
-            stock_quantity=F('stocks__quantity'),
-            stock_damaged_quantity=F("stocks__damaged_quantity")
-        ).order_by('name')
-
-        context = {
-            # 'warehouses': Outlet.objects.filter(outlet_type='Warehouse').order_by('name'),
-        "source_outlet":Outlet.objects.filter(id=outlet_id).first(),
-        "destination_outlets":Outlet.objects.exclude(id=outlet_id).order_by('name'),
-        'products': products, # for admin outlet_i=3 
-        'approved_requests': approved_requests,
-    }
-        
-    else: # For manager 
-        if request.user.outlet_id==None:
-            return HttpResponseForbidden("You are not allowed to create transfer as u dont have any outlet assigned under you.")
-        
-        outlet_id=request.user.outlet_id
-        products = Product.objects.filter(
-            stocks__outlet_id=outlet_id
-        ).annotate(
-            stock_quantity=F('stocks__quantity'),
-            stock_damaged_quantity=F("stocks__damaged_quantity")
-        ).order_by('name')
-
-        context = {
-            # 'warehouses': Outlet.objects.filter(outlet_type='Warehouse').order_by('name'),
-        "source_outlet":Outlet.objects.get(id=outlet_id),
-        "destination_outlets":Outlet.objects.exclude(id=outlet_id).order_by('name'),
-        'products': products, # for admin outlet_i=3 
-        'approved_requests': approved_requests,
-    }
-
-
-    return render(request, 'inventory/transfer/stock_transfer_create.html', context)
 
 
 
