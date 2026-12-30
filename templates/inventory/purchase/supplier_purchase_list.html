@@ -1,48 +1,325 @@
+```html
 {% extends "base.html" %}
-{% block content %}
-<style>
-  .inv-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  .inv-btn { background: #2563eb; color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 14px; border: none; cursor: pointer; }
-  .inv-btn:hover { background: #1d4ed8; }
-  .inv-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
-  .inv-table th, .inv-table td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
-  .inv-table th { background: #f9fafb; font-weight: 600; }
-  .badge { padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; background: #e5e7eb; color: #111827; }
-</style>
 
-<div class="inv-header">
-  <h2>Supplier Purchases</h2>
-  <a href="{% url 'supplier_purchase_create' %}" class="inv-btn">+ New Purchase Order</a>
+{% block title %}Supplier Purchases{% endblock %}
+
+{% block extra_css %}
+<style>
+
+/* Page Header */
+.page-header {
+    position: relative;
+    margin-bottom: 24px;
+    padding: 24px 26px;
+    border: 1px solid #dfe7fb;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #eef3ff 0%, #f2fffc 58%, #ffffff 100%);
+    box-shadow: 0 8px 24px rgba(36, 62, 112, .06);
+    overflow: hidden;
+}
+
+.page-header::after {
+    content: "";
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    right: -42px;
+    top: -72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(71,118,230,.18), rgba(32,183,164,.18));
+    pointer-events: none;
+}
+
+.page-header h1 {
+    position: relative;
+    z-index: 1;
+    margin: 0 0 7px;
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -.55px;
+    color: #172238;
+}
+
+.page-header p {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: #687891;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Header Actions */
+.header-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 18px;
+}
+
+.inv-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 18px;
+    background: linear-gradient(135deg, #4776e6, #345fc8);
+    color: #fff;
+    border: 1px solid #3f6bd4;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+    box-shadow: 0 4px 10px rgba(71,118,230,.18);
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.inv-btn:hover {
+    background: linear-gradient(135deg, #345fc8, #244cae);
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 7px 15px rgba(71,118,230,.25);
+}
+
+/* Table Container */
+.table-container {
+    width: 100%;
+    padding: 10px 18px 14px;
+    background: #fff;
+    border: 1px solid #e3eaf4;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(24, 39, 66, .065);
+    overflow-x: auto;
+}
+
+.inv-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.inv-table th,
+.inv-table td {
+    padding: 16px 14px;
+    text-align: left;
+    border-bottom: 1px solid #edf1f7;
+}
+
+.inv-table th {
+    background: #f0f4ff;
+    color: #536482;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .65px;
+    white-space: nowrap;
+}
+
+.inv-table th:first-child {
+    border-radius: 10px 0 0 10px;
+}
+
+.inv-table th:last-child {
+    border-radius: 0 10px 10px 0;
+}
+
+.inv-table td {
+    color: #34435a;
+    font-size: 14px;
+}
+
+.inv-table tbody tr {
+    transition: background .18s ease;
+}
+
+.inv-table tbody tr:hover {
+    background: #f6f9ff;
+}
+
+.inv-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Purchase Number */
+.purchase-id {
+    color: #315fc4;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* Status Badge */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 12px;
+    border: 1px solid #dce5fa;
+    border-radius: 999px;
+    background: #eef2f8;
+    color: #526178;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* View Button */
+.view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 15px;
+    background: linear-gradient(135deg, #4776e6, #345fc8);
+    color: #fff;
+    border: 1px solid #3f6bd4;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgba(71,118,230,.18);
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.view-btn:hover {
+    background: linear-gradient(135deg, #345fc8, #244cae);
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 7px 15px rgba(71,118,230,.25);
+}
+
+/* Empty State */
+.empty-message {
+    padding: 38px 20px !important;
+    color: #718096 !important;
+    text-align: center !important;
+    font-size: 14px !important;
+    background: #fbfcff;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .page-header {
+        padding: 20px;
+        margin-bottom: 18px;
+    }
+
+    .page-header h1 {
+        font-size: 23px;
+    }
+
+    .table-container {
+        padding: 10px;
+        border-radius: 13px;
+    }
+
+    .inv-table th,
+    .inv-table td {
+        padding: 13px 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-header {
+        padding: 17px;
+    }
+
+    .page-header h1 {
+        font-size: 21px;
+    }
+
+    .page-header p {
+        font-size: 13px;
+    }
+
+    .header-actions {
+        justify-content: stretch;
+    }
+
+    .header-actions .inv-btn {
+        width: 100%;
+    }
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Supplier Purchases</h1>
+    <p>View and manage supplier purchase orders and incoming warehouse stock.</p>
 </div>
 
-<table class="inv-table">
-  <thead>
-    <tr>
-      <th>PO Number</th>
-      <th>Supplier</th>
-      <th>Warehouse</th>
-      <th>Invoice #</th>
-      <th>Status</th>
-      <th>Created</th>
-      <th>Action</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for p in purchases %}
-    <tr>
-      <td><strong>{{ p.purchase_number }}</strong></td>
-      <td>{{ p.supplier.name }}</td>
-      <td>{{ p.warehouse.name }}</td>
-      <td>{{ p.invoice_number|default:"-" }}</td>
-      <td><span class="badge">{{ p.get_status_display }}</span></td>
-      <td>{{ p.created_at|date:"d M Y, H:i" }}</td>
-      <td><a href="{% url 'supplier_purchase_detail' p.id %}">View / Receive</a></td>
-    </tr>
-    {% empty %}
-    <tr>
-      <td colspan="7" style="text-align:center; color:#6b7280;">No purchase orders yet.</td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div class="header-actions">
+    <a href="{% url 'supplier_purchase_create' %}" class="inv-btn">
+        + New Purchase Order
+    </a>
+</div>
+
+<div class="table-container">
+
+    <table class="inv-table">
+
+        <thead>
+            <tr>
+                <th>PO Number</th>
+                <th>Supplier</th>
+                <th>Warehouse</th>
+                <th>Invoice #</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for p in purchases %}
+
+            <tr>
+                <td class="purchase-id">
+                    {{ p.purchase_number }}
+                </td>
+
+                <td>{{ p.supplier.name }}</td>
+
+                <td>{{ p.warehouse.name }}</td>
+
+                <td>{{ p.invoice_number|default:"-" }}</td>
+
+                <td>
+                    <span class="badge">
+                        {{ p.get_status_display }}
+                    </span>
+                </td>
+
+                <td>
+                    {{ p.created_at|date:"d M Y, H:i" }}
+                </td>
+
+                <td>
+                    <a href="{% url 'supplier_purchase_detail' p.id %}"
+                       class="view-btn">
+                        View / Receive
+                    </a>
+                </td>
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="7" class="empty-message">
+                    No purchase orders yet.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
 {% endblock %}
+```
