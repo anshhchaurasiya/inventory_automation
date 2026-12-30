@@ -678,13 +678,15 @@
                 <p>Sign in to manage your InventoryAuto workspace.</p>
             </div>
 
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="alert-box {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+        {% if messages %}
+            {% for message in messages %}
+                {% if 'auth' in message.tags %}
+                    <div class="alert-box {% if 'error' in message.tags %}alert-error{% else %}alert-success{% endif %}">
                         {{ message }}
                     </div>
-                {% endfor %}
-            {% endif %}
+                {% endif %}
+            {% endfor %}
+        {% endif %}
 
             {% if error %}
                 <div class="alert-box alert-error">{{ error }}</div>

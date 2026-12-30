@@ -53,6 +53,6 @@ def login(request):
 @login_required()
 def logout_view(request):
     logout(request)
-    messages.success(request, "You have been logged out successfully")
+    messages.success(request, "You have been logged out successfully",extra_tags="auth")
     return redirect("login")  # or reverse("login") with no args/kwargs
     
