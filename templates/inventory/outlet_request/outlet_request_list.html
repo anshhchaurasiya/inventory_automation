@@ -1,46 +1,450 @@
-{% extends "base.html" %}
-{% block content %}
-<style>
-  .inv-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  .inv-btn { background: #2563eb; color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 14px; border: none; cursor: pointer; }
-  .inv-btn:hover { background: #1d4ed8; }
-  .inv-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
-  .inv-table th, .inv-table td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
-  .inv-table th { background: #f9fafb; font-weight: 600; }
-  .badge { padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; background: #e5e7eb; color: #111827; }
-</style>
 
-<div class="inv-header">
-  <h2>Outlet Stock Requests</h2>
-  <a href="{% url 'outlet_request_create' %}" class="inv-btn">+ New Request</a>
+{% extends 'base.html' %}
+
+{% block title %}Outlet Stock Requests{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Outlet Request List - styling aligned with Product List */
+    .outlet-request-page {
+        --ink: #1d2b45;
+        --muted: #77849b;
+        --border: #e4eaf4;
+        --blue: #4776e6;
+
+        padding: 28px 24px;
+        min-height: calc(100vh - 60px);
+        color: var(--ink);
+        font-family: Inter, Arial, sans-serif;
+        background:
+            radial-gradient(circle at 8% 0%, rgba(71,118,230,.09), transparent 27%),
+            radial-gradient(circle at 96% 10%, rgba(32,183,164,.09), transparent 24%),
+            #f4f7fc;
+        border-radius: 18px;
+    }
+
+    .outlet-request-page * {
+        box-sizing: border-box;
+    }
+
+    /* Page Header */
+    .outlet-request-page .request-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 22px;
+        flex-wrap: wrap;
+    }
+
+    .outlet-request-page .request-header h2 {
+        position: relative;
+        margin: 0;
+        padding-left: 15px;
+        color: #1d2b45;
+        font-size: 28px;
+        line-height: 1.25;
+        font-weight: 800;
+        letter-spacing: -.7px;
+    }
+
+    .outlet-request-page .request-header h2::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 4px;
+        bottom: 4px;
+        width: 5px;
+        border-radius: 8px;
+        background: linear-gradient(180deg, #4776e6, #20b7a4);
+    }
+
+    /* New Request Button */
+    .outlet-request-page .new-request-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 11px 16px;
+        border: 1px solid #4776e6;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #4776e6, #365fd0);
+        box-shadow: 0 5px 12px rgba(71,118,230,.2);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 750;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+
+    .outlet-request-page .new-request-btn:hover {
+        transform: translateY(-1px);
+        background: linear-gradient(135deg, #3868dc, #2e52bd);
+        box-shadow: 0 7px 16px rgba(31,53,91,.13);
+        color: #fff;
+    }
+
+    /* Table Card */
+    .outlet-request-page .request-table-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 10px 28px rgba(30,53,91,.065);
+    }
+
+    /* Table Header */
+    .outlet-request-page .table-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 22px;
+        border-bottom: 1px solid #e8edf5;
+        background: linear-gradient(110deg, #fff, #f7faff);
+    }
+
+    .outlet-request-page .table-card-header h3 {
+        margin: 0;
+        color: #253652;
+        font-size: 16px;
+        font-weight: 850;
+        letter-spacing: -.2px;
+    }
+
+    /* Responsive Table */
+    .outlet-request-page .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .outlet-request-page table {
+        width: 100%;
+        min-width: 850px;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: #fff;
+    }
+
+    .outlet-request-page th {
+        padding: 14px 17px;
+        color: #65748c;
+        background: #f2f6fd;
+        border-bottom: 1px solid #e2e9f4;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 850;
+        letter-spacing: .45px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .outlet-request-page td {
+        padding: 16px 17px;
+        color: #35445d;
+        border-bottom: 1px solid #edf1f7;
+        vertical-align: middle;
+        font-size: 13px;
+        font-weight: 500;
+        background: #fff;
+        transition: background .15s ease;
+    }
+
+    .outlet-request-page tbody tr {
+        transition: box-shadow .15s ease;
+    }
+
+    .outlet-request-page tbody tr:hover td {
+        background: #f5f8ff;
+    }
+
+    .outlet-request-page tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Request Number */
+    .outlet-request-page .request-number {
+        color: #4568bd;
+        font-size: 12px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    /* Outlet Name */
+    .outlet-request-page .outlet-name {
+        color: #243550;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    /* Requested By */
+    .outlet-request-page .requested-by {
+        color: #42536e;
+        font-weight: 600;
+    }
+
+    /* Status Badges */
+    .outlet-request-page .status-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 100px;
+        padding: 6px 11px;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    /* Pending Approval */
+    .outlet-request-page .status-pending {
+        color: #a66b19;
+        background: #fff7e8;
+        border-color: #f2dfb9;
+    }
+
+    /* Approved */
+    .outlet-request-page .status-approved {
+        color: #20835f;
+        background: #eaf8f1;
+        border-color: #c7ead8;
+    }
+
+    /* Other statuses */
+    .outlet-request-page .status-other {
+        color: #526b9b;
+        background: #edf3ff;
+        border-color: #dce6f5;
+    }
+
+    /* Created Date */
+    .outlet-request-page .created-date {
+        color: #718096;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    /* Action Buttons */
+    .outlet-request-page .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 96px;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+
+    /* Approve Button */
+    .outlet-request-page .approve-btn {
+        color: #fff;
+        background: linear-gradient(135deg, #4776e6, #365fd0);
+        border: 1px solid #4776e6;
+        box-shadow: 0 3px 8px rgba(71,118,230,.15);
+    }
+
+    .outlet-request-page .approve-btn:hover {
+        color: #fff;
+        background: linear-gradient(135deg, #3868dc, #2e52bd);
+        transform: translateY(-1px);
+        box-shadow: 0 5px 12px rgba(71,118,230,.2);
+    }
+
+    /* View Button */
+    .outlet-request-page .view-btn {
+        color: #fff;
+        background: linear-gradient(135deg, #4776e6, #365fd0);
+        border: 1px solid #4776e6;
+        box-shadow: 0 3px 8px rgba(71,118,230,.15);
+    }
+
+    .outlet-request-page .view-btn:hover {
+        color: #fff;
+        background: linear-gradient(135deg, #3868dc, #2e52bd);
+        transform: translateY(-1px);
+        box-shadow: 0 5px 12px rgba(71,118,230,.2);
+    }
+
+    /* Empty State */
+    .outlet-request-page .empty-state {
+        padding: 45px 20px !important;
+        color: #7d8aa0 !important;
+        text-align: center;
+        font-size: 14px;
+        background: #fbfcff !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+        .outlet-request-page {
+            padding: 22px 16px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .outlet-request-page {
+            padding: 16px 10px;
+            border-radius: 12px;
+        }
+
+        .outlet-request-page .request-header {
+            align-items: flex-start;
+            flex-direction: column;
+            margin-bottom: 18px;
+        }
+
+        .outlet-request-page .request-header h2 {
+            font-size: 23px;
+        }
+
+        .outlet-request-page .new-request-btn {
+            width: 100%;
+        }
+
+        .outlet-request-page .table-card-header {
+            padding: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="outlet-request-page">
+
+    <!-- Page Header -->
+    <div class="request-header">
+
+        <h2>Outlet Stock Requests</h2>
+
+        <a href="{% url 'outlet_request_create' %}" class="new-request-btn">
+            + New Request
+        </a>
+
+    </div>
+
+
+    <!-- Requests Table Card -->
+    <div class="request-table-card">
+
+        <div class="table-card-header">
+            <h3>All Outlet Requests</h3>
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Request #</th>
+                        <th>Outlet</th>
+                        <th>Requested By</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for r in outlet_requests %}
+
+                    <tr>
+
+                        <td>
+                            <span class="request-number">#{{ r.id }}</span>
+                        </td>
+
+                        <td>
+                            <span class="outlet-name">
+                                {{ r.outlet.name }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="requested-by">
+                                {{ r.requested_by.first_name|default:r.requested_by.email }}
+                            </span>
+                        </td>
+
+                        <!-- Status -->
+<td>
+    {% with status=r.get_status_display|lower %}
+        {% if 'approved' in status %}
+            <span class="status-badge status-approved">
+                {{ r.get_status_display }}
+            </span>
+        {% elif 'pending' in status %}
+            <span class="status-badge status-pending">
+                {{ r.get_status_display }}
+            </span>
+        {% else %}
+            <span class="status-badge status-other">
+                {{ r.get_status_display }}
+            </span>
+        {% endif %}
+    {% endwith %}
+</td>
+
+                        <td>
+                            <span class="created-date">
+                                {{ r.created_at|date:"d M Y, H:i" }}
+                            </span>
+                        </td>
+
+                        <!-- Action -->
+<td>
+    {% with status=r.get_status_display|lower %}
+        {% if 'approved' in status %}
+            <a href="{% url 'outlet_request_detail' r.id %}"
+               class="action-btn view-btn">
+                View
+            </a>
+        {% elif 'pending' in status %}
+            <a href="{% url 'outlet_request_detail' r.id %}"
+               class="action-btn approve-btn">
+                Approve
+            </a>
+        {% else %}
+            <a href="{% url 'outlet_request_detail' r.id %}"
+               class="action-btn view-btn">
+                View
+            </a>
+        {% endif %}
+    {% endwith %}
+</td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            No outlet requests yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
 </div>
 
-<table class="inv-table">
-  <thead>
-    <tr>
-      <th>Request #</th>
-      <th>Outlet</th>
-      <th>Requested By</th>
-      <th>Status</th>
-      <th>Created</th>
-      <th>Action</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for r in outlet_requests %}
-    <tr>
-      <td><strong>#{{ r.id }}</strong></td>
-      <td>{{ r.outlet.name }}</td>
-      <td>{{ r.requested_by.first_name|default:r.requested_by.email }}</td>
-      <td><span class="badge">{{ r.get_status_display }}</span></td>
-      <td>{{ r.created_at|date:"d M Y, H:i" }}</td>
-      <td><a href="{% url 'outlet_request_detail' r.id %}">View / Approve</a></td>
-    </tr>
-    {% empty %}
-    <tr>
-      <td colspan="6" style="text-align:center; color:#6b7280;">No outlet requests yet.</td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
 {% endblock %}

@@ -1,60 +1,553 @@
 {% extends "base.html" %}
-{% block content %}
-<style>
-  .inv-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; }
-  .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 12px 0 20px; font-size: 14px; }
-  .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-  .inv-table th, .inv-table td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
-  .inv-table th { background: #f9fafb; }
-  .inv-table input { width: 85px; padding: 6px; border: 1px solid #d1d5db; border-radius: 6px; }
-  .inv-btn { background: #16a34a; color: #fff; padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer; font-size: 14px; }
-  .inv-btn-sec { background: #e5e7eb; color: #111827; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 14px; }
-</style>
 
-<div class="inv-card">
-  <h2>Outlet Request #{{ outlet_req.id }}</h2>
-  <div class="meta-grid">
-    <div><strong>Outlet:</strong><br>{{ outlet_req.outlet.name }}</div>
-    <div><strong>Requested By:</strong><br>{{ outlet_req.requested_by.first_name|default:outlet_req.requested_by.email }}</div>
-    <div><strong>Status:</strong><br>{{ outlet_req.get_status_display }}</div>
-    <div><strong>Approved By:</strong><br>{{ outlet_req.reviewed_by.first_name|default:"-" }}</div>
+{% block title %}Outlet Request Details{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Page Header */
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+    padding: 24px 28px;
+    background: linear-gradient(120deg, #eef3ff 0%, #e6f8f7 100%);
+    border: 1px solid #dce7fa;
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .page-header::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 5px;
+    height: 100%;
+    background: linear-gradient(180deg, #4776e6 0%, #20b7a4 100%);
+    border-radius: 16px 0 0 16px;
+  }
+
+  .page-header h1 {
+    margin: 0 0 8px;
+    font-size: 23px;
+    font-weight: 800;
+    color: #172554;
+    letter-spacing: -0.5px;
+  }
+
+  .page-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+  }
+
+  .page-header div::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 4px;
+    bottom: 4px;
+    width: 5px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #4776e6, #20b7a4);
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 17px;
+    background: linear-gradient(135deg, #315fe8, #4779f5);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 5px 12px rgba(49, 95, 232, 0.16);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .back-btn:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(49, 95, 232, 0.25);
+  }
+
+  /* Request Information */
+  .request-info {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .request-info>div {
+    min-width: 0;
+    padding: 21px;
+    background: #fff;
+    border: 1px solid #e5eaf2;
+    border-radius: 13px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.035);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .request-info>div:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+  }
+
+  .info-label {
+    margin-bottom: 10px;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+  }
+
+  .info-value {
+    color: #172554;
+    font-size: 15px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+  }
+
+  /* Status */
+  .request-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #eef2f7;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+
+  .request-status.pending {
+    background: #fff7df;
+    color: #946200;
+    border-color: #f5dfa0;
+  }
+
+  .request-status.approved,
+  .request-status.completed,
+  .request-status.dispatched {
+    background: #dcfce7;
+    color: #15803d;
+    border-color: #bbf7d0;
+  }
+
+  .request-status.rejected,
+  .request-status.cancelled {
+    background: #fee2e2;
+    color: #b91c1c;
+    border-color: #fecaca;
+  }
+
+  /* Products Panel */
+  .products-container {
+    width: 100%;
+    padding: 25px;
+    background: #fff;
+    border: 1px solid #e3e9f2;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.045);
+    overflow-x: auto;
+  }
+
+  .products-container h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 22px;
+    color: #172554;
+    font-size: 19px;
+    font-weight: 750;
+  }
+
+  .products-container h2::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 24px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #4779f5, #16b8a6);
+  }
+
+  /* Product Table */
+  .request-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .request-table th,
+  .request-table td {
+    padding: 15px 14px;
+    text-align: left;
+    border-bottom: 1px solid #edf0f6;
+  }
+
+  .request-table th {
+    background: #edf3ff;
+    color: #3c568e;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+  }
+
+  .request-table th:first-child {
+    border-radius: 9px 0 0 9px;
+  }
+
+  .request-table th:last-child {
+    border-radius: 0 9px 9px 0;
+  }
+
+  .request-table td {
+    color: #475569;
+    font-size: 14px;
+    transition: background 0.15s ease;
+  }
+
+  .request-table tbody tr {
+    transition: background 0.2s ease;
+  }
+
+  .request-table tbody tr:hover td {
+    background: #f5f8ff;
+  }
+
+  .request-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* Serial Number */
+  .serial-number {
+    color: #94a3b8 !important;
+    font-size: 13px !important;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Product Name and SKU */
+  .product-name {
+    color: #1e3a8a !important;
+    font-size: 15px !important;
+    font-weight: 800;
+  }
+
+  .product-sku {
+    color: #64748b !important;
+    font-size: 13px !important;
+    font-weight: 600;
+  }
+
+  /* Requested Quantity */
+  .requested-qty {
+    color: #15803d !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Approved Quantity - Billing Price Field Style */
+  .request-table td input {
+    display: block;
+    width: 85px;
+    min-width: 75px;
+    height: 40px;
+    padding: 6px 2px;
+    border: 1px solid transparent;
+    border-radius: 0;
+    outline: none;
+    background: transparent;
+    box-shadow: none;
+    color: #1d2d49;
+    font-size: 16px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    box-sizing: border-box;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+
+  .request-table td input:focus {
+    border: 1px solid transparent;
+    border-bottom: 2px solid #3267e9;
+    border-radius: 0;
+    outline: none;
+    background: #f4f7ff;
+    box-shadow: none;
+  }
+
+  /* Dispatched Quantity */
+  .dispatched-qty {
+    color: #334155;
+    font-size: 15px !important;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Empty State */
+  .empty-message {
+    padding: 38px 20px !important;
+    color: #64748b !important;
+    text-align: center !important;
+    background: #f8faff;
+    border-radius: 8px;
+  }
+
+  /* Actions */
+  .request-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 11px;
+    margin-top: 24px;
+  }
+
+  .approve-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 19px;
+    background: linear-gradient(135deg, #15803d, #16a34a);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 11px rgba(22, 163, 74, 0.15);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .approve-btn:hover {
+    background: linear-gradient(135deg, #166534, #15803d);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(22, 163, 74, 0.22);
+  }
+
+  .back-list-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 17px;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background 0.2s ease;
+  }
+
+  .back-list-btn:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+  }
+
+  /* Responsive */
+  @media (max-width: 1000px) {
+    .request-info {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .page-header {
+      align-items: flex-start;
+      padding: 21px;
+    }
+
+    .page-header h1 {
+      font-size: 23px;
+    }
+
+    .request-info {
+      grid-template-columns: 1fr;
+      gap: 13px;
+    }
+
+    .request-info>div {
+      padding: 18px;
+    }
+
+    .products-container {
+      padding: 16px;
+      border-radius: 12px;
+    }
+
+    .products-container h2 {
+      font-size: 17px;
+    }
+
+    .request-table th,
+    .request-table td {
+      padding: 13px 10px;
+    }
+
+    .request-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .approve-btn,
+    .back-list-btn {
+      width: 100%;
+    }
+  }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+  <div class="header-before">
+    <div>
+      <h1>Outlet Request #{{ outlet_req.id }}</h1>
+      <p>Review requested products and manage outlet approval.</p>
+    </div>
   </div>
+
+
+</div>
+
+
+<!-- Request Information -->
+<div class="request-info">
+
+  <div>
+    <div class="info-label">Outlet</div>
+    <div class="info-value">
+      {{ outlet_req.outlet.name }}
+    </div>
+  </div>
+
+  <div>
+    <div class="info-label">Requested By</div>
+    <div class="info-value">
+      {{ outlet_req.requested_by.first_name|default:outlet_req.requested_by.email }}
+    </div>
+  </div>
+
+  <div>
+    <div class="info-label">Request Status</div>
+    <div>
+      <span class="request-status {{ outlet_req.status|lower }}">
+        {{ outlet_req.get_status_display }}
+      </span>
+    </div>
+  </div>
+
+  <div>
+    <div class="info-label">Approved By</div>
+    <div class="info-value">
+      {{ outlet_req.reviewed_by.first_name|default:"-" }}
+    </div>
+  </div>
+
+</div>
+
+
+<!-- Requested Products -->
+<div class="products-container">
+
+  <h2>Requested Products</h2>
 
   <form method="post" action="{% url 'outlet_request_approve' outlet_req.id %}">
     {% csrf_token %}
-    <table class="inv-table">
+
+    <table class="request-table">
       <thead>
         <tr>
+          <th>S.No.</th>
           <th>Product</th>
+          <th>SKU</th>
           <th>Requested Qty</th>
           <th>Approved Qty</th>
           <th>Dispatched Qty</th>
         </tr>
       </thead>
+
       <tbody>
         {% for item in outlet_req.items.all %}
         <tr>
-          <td>{{ item.product.name }} ({{ item.product.sku }})</td>
-          <td>{{ item.requested_qty }}</td>
+          <td class="serial-number">
+            {{ forloop.counter }}
+          </td>
+
+          <td class="product-name">
+            {{ item.product.name }}
+          </td>
+
+          <td class="product-sku">
+            {{ item.product.sku }}
+          </td>
+
+          <td class="requested-qty">
+            {{ item.requested_qty }}
+          </td>
+
           <td>
             {% if outlet_req.status == 'PENDING' %}
             <input type="number" name="approved_{{ item.id }}" min="0" value="{{ item.requested_qty }}">
             {% else %}
-            {{ item.approved_qty }}
+            <span class="requested-qty">
+              {{ item.approved_qty }}
+            </span>
             {% endif %}
           </td>
-          <td>{{ item.dispatched_qty }}</td>
+
+          <td class="dispatched-qty">
+            {{ item.dispatched_qty }}
+          </td>
+        </tr>
+
+        {% empty %}
+        <tr>
+          <td colspan="6" class="empty-message">
+            No products found in this request.
+          </td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
 
-    <div style="display:flex; gap:10px;">
+    <!-- Actions -->
+    <div class="request-actions">
+
       {% if outlet_req.status == 'PENDING' %}
-      <button type="submit" class="inv-btn">Approve Request</button>
+      <button type="submit" class="approve-btn">
+        Approve Request
+      </button>
       {% endif %}
-      <a href="{% url 'outlet_request_list' %}" class="inv-btn-sec">Back to List</a>
+
+      <a href="{% url 'outlet_request_list' %}" class="back-list-btn">
+        Back to List
+      </a>
+
     </div>
+
   </form>
+
 </div>
+
 {% endblock %}

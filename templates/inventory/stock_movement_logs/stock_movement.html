@@ -1,95 +1,234 @@
- 
 {% extends "base.html" %}
 
-{% block content %}
+{% block title %}Stock Movement History{% endblock %}
 
+{% block extra_css %}
 <style>
-    .movement-container {
-        padding: 20px;
-    }
-
-    .movement-header {
+    /* Page Header */
+    .page-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+        padding: 24px 28px;
+        background: linear-gradient(120deg, #eef3ff 0%, #e6f8f7 100%);
+        border: 1px solid #dce7fa;
+        border-radius: 16px;
+        position: relative;
+        overflow: hidden;
     }
 
-    .movement-header h2 {
-        font-size: 22px;
-        font-weight: 600;
-        color: #1e293b;
+
+    .page-header::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 5px;
+        height: 100%;
+        background: linear-gradient(180deg, #4776e6 0%, #20b7a4 100%);
+        border-radius: 16px 0 0 16px;
+    }
+
+    .page-header h1 {
+        margin: 0 0 8px;
+        font-size: 24px;
+        font-weight: 800;
+        color: #172554;
+        letter-spacing: -0.5px;
+    }
+
+    .page-header p {
         margin: 0;
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    /* Main Container */
+    .movement-container {
+        width: 100%;
     }
 
     .movement-card {
+        width: 100%;
+        padding: 22px;
         background: #fff;
-        border-radius: 10px;
-        padding: 20px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-        overflow-x: auto;
+        border: 1px solid #e3e9f2;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.045);
+        box-sizing: border-box;
     }
 
+    /* Card Heading */
+    .movement-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        color: #172554;
+        font-size: 18px;
+        font-weight: 750;
+    }
+
+    .section-heading::before {
+        content: "";
+        display: inline-block;
+        width: 5px;
+        height: 23px;
+        border-radius: 5px;
+        background: linear-gradient(180deg, #4779f5, #16b8a6);
+    }
+
+    .record-label {
+        padding: 6px 11px;
+        border: 1px solid #e0e9fb;
+        border-radius: 7px;
+        background: #f4f7ff;
+        color: #4564a2;
+        font-size: 11px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    /* Table Wrapper */
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #e5eaf3;
+        border-radius: 11px;
+    }
+
+    /* Table */
     .movement-table {
         width: 100%;
-        border-collapse: collapse;
         min-width: 1200px;
+        border-collapse: separate;
+        border-spacing: 0;
     }
 
     .movement-table th {
-        background: #f8fafc;
-        color: #475569;
-        font-size: 13px;
-        font-weight: 600;
-        padding: 13px 12px;
+        padding: 14px 13px;
+        background: #edf3ff;
+        color: #3c568e;
+        font-size: 11px;
+        font-weight: 750;
         text-align: left;
-        border-bottom: 1px solid #e2e8f0;
+        text-transform: uppercase;
+        letter-spacing: 0.55px;
         white-space: nowrap;
+        border-bottom: 1px solid #e3eaf5;
+    }
+
+    .movement-table th:first-child {
+        border-radius: 9px 0 0 0;
+    }
+
+    .movement-table th:last-child {
+        border-radius: 0 9px 0 0;
     }
 
     .movement-table td {
-        padding: 13px 12px;
+        padding: 14px 13px;
+        color: #475569;
         font-size: 13px;
-        color: #334155;
-        border-bottom: 1px solid #f1f5f9;
+        font-weight: 500;
+        white-space: nowrap;
+        border-bottom: 1px solid #edf0f6;
+        vertical-align: middle;
+    }
+
+    .movement-table tbody tr {
+        transition: background 0.18s ease;
+    }
+
+    .movement-table tbody tr:hover td {
+        background: #f8faff;
+    }
+
+    .movement-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Serial Number */
+    .serial-number {
+        color: #94a3b8 !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+    }
+
+    /* Product */
+    .product-name {
+        color: #1e3a8a !important;
+        font-size: 13px !important;
+        font-weight: 750 !important;
+    }
+
+    .product-sku {
+        color: #64748b !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+    }
+
+    /* Quantity */
+    .quantity-value {
+        color: #15803d !important;
+        font-size: 14px !important;
+        font-weight: 800 !important;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Cost */
+    .cost-value {
+        color: #334155 !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Movement Badges */
+    .movement-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 9px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 750;
         white-space: nowrap;
     }
 
-    .movement-table tr:hover {
-        background: #f8fafc;
-    }
-
-    .movement-badge {
-        display: inline-block;
-        padding: 5px 9px;
-        border-radius: 5px;
-        font-size: 11px;
-        font-weight: 600;
-    }
-
     .purchase-in {
-        background: #dcfce7;
-        color: #166534;
+        background: #e8f7ee;
+        color: #15803d;
     }
 
     .transfer-out {
-        background: #dbeafe;
-        color: #1d4ed8;
+        background: #edf3ff;
+        color: #315fc5;
     }
 
     .transfer-in {
-        background: #e0e7ff;
-        color: #4338ca;
+        background: #eef2ff;
+        color: #4f46a5;
     }
 
     .return-in {
-        background: #fef3c7;
-        color: #92400e;
+        background: #fff7e6;
+        color: #a16207;
     }
 
     .damage {
-        background: #fee2e2;
-        color: #b91c1c;
+        background: #fff0f0;
+        color: #dc2626;
     }
 
     .adjustment {
@@ -97,116 +236,207 @@
         color: #475569;
     }
 
+    /* Reference and Batch */
+    .reference-value {
+        color: #4564a2 !important;
+        font-weight: 700 !important;
+    }
+
+    .muted-value {
+        color: #94a3b8 !important;
+    }
+
+    /* Empty State */
     .empty-message {
-        text-align: center;
-        padding: 35px;
-        color: #64748b;
-        font-size: 14px;
+        padding: 45px 20px !important;
+        color: #64748b !important;
+        font-size: 14px !important;
+        text-align: center !important;
+        font-weight: 550 !important;
+        white-space: normal !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .page-header {
+            align-items: flex-start;
+            padding: 21px;
+        }
+
+        .page-header h1 {
+            font-size: 23px;
+        }
+
+        .movement-card {
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .movement-card-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .section-heading {
+            font-size: 17px;
+        }
+
+        .movement-table th,
+        .movement-table td {
+            padding: 11px 10px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-header {
+            padding: 17px;
+        }
+
+        .page-header h1 {
+            font-size: 21px;
+        }
+
+        .page-header p {
+            font-size: 13px;
+        }
     }
 </style>
+{% endblock %}
 
-<div class="movement-container">
 
-    <div class="movement-header">
-        <h2>Stock Movement History</h2>
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1>Stock Movement History</h1>
+        <p>Track product movements, transfers, purchases, returns and stock adjustments.</p>
     </div>
+</div>
+
+
+<!-- Movement History -->
+<div class="movement-container">
 
     <div class="movement-card">
 
-        <table class="movement-table">
+        <div class="movement-card-header">
+            <h2 class="section-heading">All Stock Movements</h2>
+            <span class="record-label">Movement Records</span>
+        </div>
 
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Product</th>
-                    <th>SKU</th>
-                    <th>Movement Type</th>
-                    <th>Source Outlet</th>
-                    <th>Destination Outlet</th>
-                    <th>Quantity</th>
-                    <th>Unit Cost</th>
-                    <th>Reference</th>
-                    <th>Batch Code</th>
-                    <th>Performed By</th>
-                    <th>Date & Time</th>
-                </tr>
-            </thead>
+        <div class="table-wrapper">
 
-            <tbody>
+            <table class="movement-table">
 
-                {% for movement in stock_movement %}
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Product</th>
+                        <th>SKU</th>
+                        <th>Movement Type</th>
+                        <th>Source Outlet</th>
+                        <th>Destination Outlet</th>
+                        <th>Quantity</th>
+                        <th>Unit Cost</th>
+                        <th>Reference</th>
+                        <th>Batch Code</th>
+                        <th>Performed By</th>
+                        <th>Date & Time</th>
+                    </tr>
+                </thead>
 
-                <tr>
-                    <td>{{ forloop.counter }}</td>
+                <tbody>
 
-                    <td>{{ movement.product.name }}</td>
+                    {% for movement in stock_movement %}
 
-                    <td>{{ movement.product.sku }}</td>
+                    <tr>
+                        <td class="serial-number">
+                            {{ forloop.counter }}
+                        </td>
 
-                    <td>
-                        {% if movement.movement_type == 'PURCHASE_IN' %}
+                        <td class="product-name">
+                            {{ movement.product.name }}
+                        </td>
+
+                        <td class="product-sku">
+                            {{ movement.product.sku }}
+                        </td>
+
+                        <td>
+                            {% if movement.movement_type == 'PURCHASE_IN' %}
                             <span class="movement-badge purchase-in">Purchase Received</span>
 
-                        {% elif movement.movement_type == 'TRANSFER_OUT' %}
+                            {% elif movement.movement_type == 'TRANSFER_OUT' %}
                             <span class="movement-badge transfer-out">Transfer Dispatched</span>
 
-                        {% elif movement.movement_type == 'TRANSFER_IN' %}
+                            {% elif movement.movement_type == 'TRANSFER_IN' %}
                             <span class="movement-badge transfer-in">Transfer Accepted</span>
 
-                        {% elif movement.movement_type == 'RETURN_IN' %}
+                            {% elif movement.movement_type == 'RETURN_IN' %}
                             <span class="movement-badge return-in">Return to Warehouse</span>
 
-                        {% elif movement.movement_type == 'DAMAGE' %}
+                            {% elif movement.movement_type == 'DAMAGE' %}
                             <span class="movement-badge damage">Damaged / Rejected</span>
 
-                        {% elif movement.movement_type == 'ADJUSTMENT' %}
+                            {% elif movement.movement_type == 'ADJUSTMENT' %}
                             <span class="movement-badge adjustment">Manual Adjustment</span>
-                        {% endif %}
-                    </td>
+                            {% endif %}
+                        </td>
 
-                    <td>
-                        {{ movement.source_outlet.name|default:"—" }}
-                    </td>
+                        <td>
+                            {{ movement.source_outlet.name|default:"—" }}
+                        </td>
 
-                    <td>
-                        {{ movement.destination_outlet.name|default:"—" }}
-                    </td>
+                        <td>
+                            {{ movement.destination_outlet.name|default:"—" }}
+                        </td>
 
-                    <td>{{ movement.quantity }}</td>
+                        <td class="quantity-value">
+                            {{ movement.quantity }}
+                        </td>
 
-                    <td>
-                        {% if movement.unit_cost %}
+                        <td class="cost-value">
+                            {% if movement.unit_cost %}
                             ₹{{ movement.unit_cost }}
-                        {% else %}
-                            —
-                        {% endif %}
-                    </td>
+                            {% else %}
+                            <span class="muted-value">—</span>
+                            {% endif %}
+                        </td>
 
-                    <td>
-                        {{ movement.reference_type }} #{{ movement.reference_id }}
-                    </td>
+                        <td class="reference-value">
+                            {{ movement.reference_type }} #{{ movement.reference_id }}
+                        </td>
 
-                    <td>{{ movement.batch_code|default:"—" }}</td>
+                        <td>
+                            {{ movement.batch_code|default:"—" }}
+                        </td>
 
-                    <td>{{ movement.created_by.username }}</td>
+                        <td>
+                            {{ movement.created_by.username }}
+                        </td>
 
-                    <td>{{ movement.created_at|date:"d M Y, h:i A" }}</td>
+                        <td>
+                            {{ movement.created_at|date:"d M Y, h:i A" }}
+                        </td>
 
-                </tr>
+                    </tr>
 
-                {% empty %}
+                    {% empty %}
 
-                <tr>
-                    <td colspan="12" class="empty-message">
-                        No stock movement records found.
-                    </td>
-                </tr>
+                    <tr>
+                        <td colspan="12" class="empty-message">
+                            No stock movement records found.
+                        </td>
+                    </tr>
 
-                {% endfor %}
+                    {% endfor %}
 
-            </tbody>
+                </tbody>
 
-        </table>
+            </table>
+
+        </div>
 
     </div>
 

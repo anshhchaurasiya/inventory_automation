@@ -1,84 +1,527 @@
 
 {% extends "base.html" %}
-{% block content %}
-<style>
-  .inv-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  .inv-btn { background: #2563eb; color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 14px; border: none; cursor: pointer; }
-  .inv-btn:hover { background: #1d4ed8; }
-  .inv-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
-  .inv-table th, .inv-table td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
-  .inv-table th { background: #f9fafb; font-weight: 600; }
-  .badge { padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; background: #e5e7eb; color: #111827; }
-</style>
 
-<div class="inv-header">
-  <h2>Stock Transfers</h2>
-  <a href="{% url 'stock_transfer_create' %}" class="inv-btn">+ New Transfer</a>
+{% block title %}Stock Transfers{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Stock Transfer List - styling aligned with Outlet Request List */
+    .stock-transfer-page {
+        --ink: #1d2b45;
+        --muted: #77849b;
+        --border: #e4eaf4;
+        --blue: #4776e6;
+
+        padding: 28px 24px;
+        min-height: calc(100vh - 60px);
+        color: var(--ink);
+        font-family: Inter, Arial, sans-serif;
+        background:
+            radial-gradient(circle at 8% 0%, rgba(71,118,230,.09), transparent 27%),
+            radial-gradient(circle at 96% 10%, rgba(32,183,164,.09), transparent 24%),
+            #f4f7fc;
+        border-radius: 18px;
+    }
+
+    .stock-transfer-page * {
+        box-sizing: border-box;
+    }
+
+    /* Page Header */
+    .stock-transfer-page .transfer-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 22px;
+        flex-wrap: wrap;
+    }
+
+    .stock-transfer-page .transfer-header h2 {
+        position: relative;
+        margin: 0;
+        padding-left: 15px;
+        color: #1d2b45;
+        font-size: 28px;
+        line-height: 1.25;
+        font-weight: 800;
+        letter-spacing: -.7px;
+    }
+
+    .stock-transfer-page .transfer-header h2::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 4px;
+        bottom: 4px;
+        width: 5px;
+        border-radius: 8px;
+        background: linear-gradient(180deg, #4776e6, #20b7a4);
+    }
+
+    /* New Transfer Button */
+    .stock-transfer-page .new-transfer-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 11px 16px;
+        border: 1px solid #4776e6;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #4776e6, #365fd0);
+        box-shadow: 0 5px 12px rgba(71,118,230,.2);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 750;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+
+    .stock-transfer-page .new-transfer-btn:hover {
+        transform: translateY(-1px);
+        background: linear-gradient(135deg, #3868dc, #2e52bd);
+        box-shadow: 0 7px 16px rgba(31,53,91,.13);
+        color: #fff;
+    }
+
+    /* Filter Panel */
+    .stock-transfer-page .filter-panel {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 22px;
+        padding: 16px 18px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 5px 16px rgba(30,53,91,.035);
+    }
+
+    .stock-transfer-page .filter-label {
+        color: #42536e;
+        font-size: 13px;
+        font-weight: 700;
+        margin-right: 3px;
+    }
+
+    .stock-transfer-page .filter-control {
+        min-width: 175px;
+        padding: 9px 12px;
+        border: 1px solid #dce4f0;
+        border-radius: 8px;
+        background: #fff;
+        color: #35445d;
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+        transition: border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .stock-transfer-page .filter-control:focus {
+        border-color: #8eaddc;
+        box-shadow: 0 0 0 3px rgba(71,118,230,.09);
+    }
+
+    .stock-transfer-page .filter-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 9px 16px;
+        border: 1px solid #4776e6;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #4776e6, #365fd0);
+        color: #fff;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 750;
+        cursor: pointer;
+        transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .stock-transfer-page .filter-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(71,118,230,.17);
+    }
+
+    .stock-transfer-page .clear-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 9px 15px;
+        border: 1px solid #dce4f0;
+        border-radius: 8px;
+        background: #f7f9fc;
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background .18s ease, border-color .18s ease;
+    }
+
+    .stock-transfer-page .clear-btn:hover {
+        background: #edf2f8;
+        border-color: #cbd5e1;
+        color: #35445d;
+    }
+
+    /* Table Card */
+    .stock-transfer-page .transfer-table-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 10px 28px rgba(30,53,91,.065);
+    }
+
+    /* Table Header */
+    .stock-transfer-page .table-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 22px;
+        border-bottom: 1px solid #e8edf5;
+        background: linear-gradient(110deg, #fff, #f7faff);
+    }
+
+    .stock-transfer-page .table-card-header h3 {
+        margin: 0;
+        color: #253652;
+        font-size: 16px;
+        font-weight: 850;
+        letter-spacing: -.2px;
+    }
+
+    /* Responsive Table */
+    .stock-transfer-page .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .stock-transfer-page table {
+        width: 100%;
+        min-width: 950px;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: #fff;
+    }
+
+    .stock-transfer-page th {
+        padding: 14px 17px;
+        color: #65748c;
+        background: #f2f6fd;
+        border-bottom: 1px solid #e2e9f4;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 850;
+        letter-spacing: .45px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .stock-transfer-page td {
+        padding: 16px 17px;
+        color: #35445d;
+        border-bottom: 1px solid #edf1f7;
+        vertical-align: middle;
+        font-size: 13px;
+        font-weight: 500;
+        background: #fff;
+        transition: background .15s ease;
+    }
+
+    .stock-transfer-page tbody tr {
+        transition: box-shadow .15s ease;
+    }
+
+    .stock-transfer-page tbody tr:hover td {
+        background: #f5f8ff;
+    }
+
+    .stock-transfer-page tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Transfer Number */
+    .stock-transfer-page .transfer-number {
+        color: #4568bd;
+        font-size: 12px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    /* Outlet Names */
+    .stock-transfer-page .outlet-name {
+        color: #243550;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    /* Linked Request */
+    .stock-transfer-page .request-number {
+        color: #4568bd;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .stock-transfer-page .no-request {
+        color: #9aa5b5;
+    }
+
+    /* Status Badge */
+    .stock-transfer-page .status-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 100px;
+        padding: 6px 11px;
+        border: 1px solid #dce6f5;
+        border-radius: 7px;
+        color: #526b9b;
+        background: #edf3ff;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    /* Created Date */
+    .stock-transfer-page .created-date {
+        color: #718096;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    /* Action Button */
+    .stock-transfer-page .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 110px;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 8px;
+        color: #fff;
+        background: linear-gradient(135deg, #4776e6, #365fd0);
+        border: 1px solid #4776e6;
+        box-shadow: 0 3px 8px rgba(71,118,230,.15);
+        font-size: 12px;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+
+    .stock-transfer-page .action-btn:hover {
+        color: #fff;
+        background: linear-gradient(135deg, #3868dc, #2e52bd);
+        transform: translateY(-1px);
+        box-shadow: 0 5px 12px rgba(71,118,230,.2);
+    }
+
+    /* Empty State */
+    .stock-transfer-page .empty-state {
+        padding: 45px 20px !important;
+        color: #7d8aa0 !important;
+        text-align: center;
+        font-size: 14px;
+        background: #fbfcff !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+        .stock-transfer-page {
+            padding: 22px 16px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .stock-transfer-page {
+            padding: 16px 10px;
+            border-radius: 12px;
+        }
+
+        .stock-transfer-page .transfer-header {
+            align-items: flex-start;
+            flex-direction: column;
+            margin-bottom: 18px;
+        }
+
+        .stock-transfer-page .transfer-header h2 {
+            font-size: 23px;
+        }
+
+        .stock-transfer-page .new-transfer-btn {
+            width: 100%;
+        }
+
+        .stock-transfer-page .filter-panel {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .stock-transfer-page .filter-control,
+        .stock-transfer-page .filter-btn,
+        .stock-transfer-page .clear-btn {
+            width: 100%;
+        }
+
+        .stock-transfer-page .table-card-header {
+            padding: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="stock-transfer-page">
+
+    <!-- Page Header -->
+    <div class="transfer-header">
+
+        <h2>Stock Transfers</h2>
+
+        <a href="{% url 'stock_transfer_create' %}" class="new-transfer-btn">
+            + New Transfer
+        </a>
+
+    </div>
+
+
+    <!-- Filters -->
+    <form method="GET" class="filter-panel">
+
+        <span class="filter-label">Filter by:</span>
+
+        <!-- Status Filter -->
+        <select name="status" class="filter-control">
+            <option value="">All Statuses</option>
+
+            {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <!-- Source / Destination Filter -->
+        <select name="direction" class="filter-control">
+            <option value="">All Transfers</option>
+
+            <option value="source" {% if selected_direction == 'source' %}selected{% endif %}>
+                Source Outlet
+            </option>
+
+            <option value="destination" {% if selected_direction == 'destination' %}selected{% endif %}>
+                Destination Outlet
+            </option>
+        </select>
+
+        <button type="submit" class="filter-btn">Filter</button>
+
+        <a href="{% url 'stock_transfer_list' %}" class="clear-btn">
+            Clear
+        </a>
+
+    </form>
+
+
+    <!-- Transfers Table Card -->
+    <div class="transfer-table-card">
+
+        <div class="table-card-header">
+            <h3>All Stock Transfers</h3>
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Transfer #</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Linked Request</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for t in transfers %}
+
+                    <tr>
+
+                        <td>
+                            <span class="transfer-number">#{{ t.id }}</span>
+                        </td>
+
+                        <td>
+                            <span class="outlet-name">{{ t.source_outlet.name }}</span>
+                        </td>
+
+                        <td>
+                            <span class="outlet-name">{{ t.destination_outlet.name }}</span>
+                        </td>
+
+                        <td>
+                            {% if t.outlet_request %}
+                                <span class="request-number">
+                                    Req #{{ t.outlet_request.id }}
+                                </span>
+                            {% else %}
+                                <span class="no-request">-</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="status-badge">
+                                {{ t.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="created-date">
+                                {{ t.created_at|date:"d M Y, H:i" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a href="{% url 'stock_transfer_detail' t.id %}"
+                               class="action-btn">
+                                View / Action
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            No stock transfers found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
 </div>
 
-<!-- Filters -->
-<form method="GET" style="margin-bottom: 16px; display: flex; gap: 10px; align-items: center;">
-
-  <!-- Status Filter -->
-  <select name="status" style="padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
-    <option value="">All Statuses</option>
-
-    {% for value, label in status_choices %}
-      <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
-        {{ label }}
-      </option>
-    {% endfor %}
-  </select>
-
-  <!-- Source / Destination Filter -->
-  <select name="direction" style="padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
-    <option value="">All Transfers</option>
-
-    <option value="source" {% if selected_direction == 'source' %}selected{% endif %}>
-      Source Outlet
-    </option>
-
-    <option value="destination" {% if selected_direction == 'destination' %}selected{% endif %}>
-      Destination Outlet
-    </option>
-  </select>
-
-  <button type="submit" class="inv-btn">Filter</button>
-
-  <a href="{% url 'stock_transfer_list' %}" class="inv-btn" style="background: #6b7280;">
-    Clear
-  </a>
-
-</form>
-
-<table class="inv-table">
-  <thead>
-    <tr>
-      <th>Transfer #</th>
-      <th>From</th>
-      <th>To</th>
-      <th>Linked Request</th>
-      <th>Status</th>
-      <th>Created</th>
-      <th>Action</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for t in transfers %}
-    <tr>
-      <td><strong>#{{ t.id }}</strong></td>
-      <td>{{ t.source_outlet.name }}</td>
-      <td>{{ t.destination_outlet.name }}</td>
-      <td>{% if t.outlet_request %}Req #{{ t.outlet_request.id }}{% else %}-{% endif %}</td>
-      <td><span class="badge">{{ t.get_status_display }}</span></td>
-      <td>{{ t.created_at|date:"d M Y, H:i" }}</td>
-      <td><a href="{% url 'stock_transfer_detail' t.id %}">View / Action</a></td>
-    </tr>
-    {% empty %}
-    <tr>
-      <td colspan="7" style="text-align:center; color:#6b7280;">No stock transfers found.</td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
 {% endblock %}
