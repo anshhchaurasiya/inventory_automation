@@ -99,11 +99,13 @@ class StockTransferCreateView(LoginRequiredMixin, View):
             outlet_id = 3  # Minal Warehouse
 
             products = Product.objects.filter(
-                stocks__outlet_id=outlet_id
-            ).annotate(
-                stock_quantity=F('stocks__quantity'),
-                stock_damaged_quantity=F("stocks__damaged_quantity")
-            ).order_by('name')
+            stocks__outlet_id=outlet_id,
+            stocks__quantity__gt=0
+        ).annotate(
+            stock_quantity=F('stocks__quantity'),
+            stock_damaged_quantity=F("stocks__damaged_quantity")
+        ).order_by('name')
+            
 
             context = {
                 "source_outlet": Outlet.objects.filter(
@@ -126,11 +128,12 @@ class StockTransferCreateView(LoginRequiredMixin, View):
             outlet_id = request.user.outlet_id
 
             products = Product.objects.filter(
-                stocks__outlet_id=outlet_id
-            ).annotate(
-                stock_quantity=F('stocks__quantity'),
-                stock_damaged_quantity=F("stocks__damaged_quantity")
-            ).order_by('name')
+                    stocks__outlet_id=outlet_id,
+                    stocks__quantity__gt=0
+                ).annotate(
+                    stock_quantity=F('stocks__quantity'),
+                    stock_damaged_quantity=F("stocks__damaged_quantity")
+                ).order_by('name')            
 
             context = {
                 "source_outlet": Outlet.objects.get(id=outlet_id),
