@@ -3,7 +3,7 @@ from inventory.views import SupplierView, SupplierDetailView
 from inventory.views.product_view import ProductView, add_existing_product
 from .views import supplier_purchase_list,supplier_purchase_create,supplier_purchase_detail,supplier_purchase_receive
 from .views import outlet_request_list,outlet_request_create,outlet_request_detail,outlet_request_approve
-from .views import stock_transfer_list,StockTransferCreateView,stock_transfer_detail,stock_transfer_dispatch,stock_transfer_verify
+from .views import stock_transfer_list,StockTransferCreateView,stock_transfer_detail,stock_transfer_dispatch,stock_transfer_verify,stock_transfer_delete
 from .views import stock_movement
 
 urlpatterns = [
@@ -31,6 +31,7 @@ urlpatterns = [
     path('transfers/<int:transfer_id>/', stock_transfer_detail, name='stock_transfer_detail'),
     path('transfers/<int:transfer_id>/dispatch/', stock_transfer_dispatch, name='stock_transfer_dispatch'),
     path('transfers/<int:transfer_id>/verify/', stock_transfer_verify, name='stock_transfer_verify'),
+    path('stock-transfer/<int:transfer_id>/delete/',stock_transfer_delete,name='stock_transfer_delete'),
 
     path("stock_movement/", stock_movement ,name='stock_movement')
 

@@ -269,8 +269,34 @@ class StockTransferCreateView(LoginRequiredMixin, View):
             transfer_id=transfer.id
         )
 
+@login_required
+def stock_transfer_delete(request, transfer_id):
 
+    if request.method != "POST":
+        return HttpResponseForbidden("Invalid request method.")
 
+    transfer = StockTransfer.objects.filter(
+        id=transfer_id
+    ).first()
+
+    if transfer is None:
+        return HttpResponseForbidden(
+            "Stock transfer not found."
+        )
+
+    if transfer.status != 'DRAFT':
+        return HttpResponseForbidden(
+            "Only DRAFT transfers can be deleted."
+        )
+
+    transfer.delete()
+
+    messages.success(
+        request,
+        "Stock transfer deleted successfully."
+    )
+
+    return redirect('stock_transfer_list')
 
 @login_required
 def stock_transfer_detail(request, transfer_id):
