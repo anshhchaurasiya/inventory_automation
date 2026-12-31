@@ -75,7 +75,7 @@ def stock_transfer_list(request):
 
     return render(
         request,
-        'inventory/transfer/stock_transfer_list.html',
+        'inventory/stock_transfer/stock_transfer_list.html',
         {
             'transfers': transfers,
             'status_choices': StockTransfer.STATUS_CHOICES,
@@ -143,7 +143,7 @@ class StockTransferCreateView(LoginRequiredMixin, View):
 
         return render(
             request,
-            'inventory/transfer/stock_transfer_create.html',
+            'inventory/stock_transfer/stock_transfer_create.html',
             context
         )
 
@@ -308,7 +308,7 @@ def stock_transfer_detail(request, transfer_id):
     # Continue with your detail logic
     return render(
         request,
-        'inventory/transfer/stock_transfer_detail.html',
+        'inventory/stock_transfer/stock_transfer_detail.html',
         {'transfer': transfer},
     )
 
