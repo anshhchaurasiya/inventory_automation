@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.http import HttpResponseForbidden
 from inventory.models import OutletRequest, OutletRequestItem, Product
+from django.db import transaction
 
 
 @login_required
@@ -133,7 +134,10 @@ def outlet_request_detail(request, request_id):
     )
 
 
+
+
 @login_required
+@transaction.atomic
 def outlet_request_approve(request, request_id):
 
     if request.user.role != "Admin":
@@ -142,24 +146,37 @@ def outlet_request_approve(request, request_id):
     outlet_req = get_object_or_404(OutletRequest, pk=request_id)
 
     if request.method == 'POST':
-
+        print(request.POST)
         if outlet_req.status != 'PENDING':
             messages.error(request, f'Cannot approve a request in {outlet_req.status} status.')
             return redirect('outlet_request_detail', request_id=outlet_req.id)
 
-        for item in outlet_req.items.all():
-            approved_val = int(request.POST.get(f'approved_{item.id}', 0) or 0)
+        status=request.POST.get("status","")
 
-            if approved_val < 0:
-                approved_val = 0
+        if status == "Approved":
 
-            item.approved_qty = approved_val
-            item.save(update_fields=['approved_qty'])
+            for item in outlet_req.items.all():
+                approved_val = int(request.POST.get(f'approved_{item.id}', 0) or 0)
 
-        outlet_req.status = 'APPROVED'
-        outlet_req.reviewed_by = request.user
-        outlet_req.save(update_fields=['status', 'reviewed_by', 'updated_at'])
+                if approved_val < 0:
+                    approved_val = 0
 
-        messages.success(request, f'Outlet request #{outlet_req.id} approved.')
+                item.approved_qty = approved_val
+                item.save(update_fields=['approved_qty'])
+
+            outlet_req.status = 'APPROVED'
+            outlet_req.reviewed_by = request.user
+            outlet_req.save(update_fields=['status', 'reviewed_by', 'updated_at'])
+
+            messages.success(request, f'Outlet request #{outlet_req.id} approved.')
+        elif status=="Rejected":
+
+            outlet_req.status ="REJECTED"
+            outlet_req.reviewed_by = request.user
+            outlet_req.save(update_fields=['status', 'reviewed_by', 'updated_at'])
+            messages.success(request, f'Outlet request #{outlet_req.id} rejected.')
+
+        else:
+            return HttpResponseForbidden("Bad request.")
 
     return redirect('outlet_request_detail', request_id=outlet_req.id)

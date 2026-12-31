@@ -325,7 +325,7 @@
     align-items: center;
     justify-content: center;
     padding: 11px 19px;
-    background: linear-gradient(135deg, #15803d, #16a34a);
+    background: linear-gradient(135deg, #3868dc, #2e52bd);
     color: #fff;
     border: none;
     border-radius: 9px;
@@ -340,6 +340,28 @@
     background: linear-gradient(135deg, #166534, #15803d);
     transform: translateY(-2px);
     box-shadow: 0 7px 16px rgba(22, 163, 74, 0.22);
+  }
+
+  .reject-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 19px;
+    background: linear-gradient(135deg, #b91c1c, #dc2626);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 11px rgba(220, 38, 38, 0.15);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .reject-btn:hover {
+    background: linear-gradient(135deg, #991b1b, #b91c1c);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(220, 38, 38, 0.22);
   }
 
   .back-list-btn {
@@ -531,20 +553,23 @@
       </tbody>
     </table>
 
-    <!-- Actions -->
-    <div class="request-actions">
+<!-- Actions -->
+<div class="request-actions">
 
-      {% if outlet_req.status == 'PENDING' and request.user.role == 'Admin' %}
-      <button type="submit" class="approve-btn">
-        Approve Request
-      </button>
-      {% endif %}
+  {% if outlet_req.status == 'PENDING' and request.user.role == 'Admin' %}
+  <button type="submit" name="status" value="Approved" class="approve-btn">
+    Approve Request
+  </button>
+  <button type="submit" name="status" value="Rejected" class="reject-btn">
+    Reject Request
+  </button>
+  {% endif %}
 
-      <a href="{% url 'outlet_request_list' %}" class="back-list-btn">
-        Back to List
-      </a>
+  <a href="{% url 'outlet_request_list' %}" class="back-list-btn">
+    Back to List
+  </a>
 
-    </div>
+</div>
 
   </form>
 
