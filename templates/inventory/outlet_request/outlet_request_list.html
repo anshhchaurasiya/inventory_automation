@@ -404,26 +404,12 @@
                         </td>
 
                         <!-- Action -->
-<td>
-    {% with status=r.get_status_display|lower %}
-        {% if 'approved' in status %}
-            <a href="{% url 'outlet_request_detail' r.id %}"
-               class="action-btn view-btn">
-                View
-            </a>
-        {% elif 'pending' in status %}
-            <a href="{% url 'outlet_request_detail' r.id %}"
-               class="action-btn approve-btn">
-                Approve
-            </a>
-        {% else %}
-            <a href="{% url 'outlet_request_detail' r.id %}"
-               class="action-btn view-btn">
-                View
-            </a>
-        {% endif %}
-    {% endwith %}
-</td>
+                        <td>
+                            <a href="{% url 'outlet_request_detail' r.id %}"
+                            class="action-btn view-btn">
+                                View
+                            </a>
+                        </td>
 
                     </tr>
 

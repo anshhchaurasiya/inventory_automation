@@ -534,7 +534,7 @@
     <!-- Actions -->
     <div class="request-actions">
 
-      {% if outlet_req.status == 'PENDING' %}
+      {% if outlet_req.status == 'PENDING' and request.user.role == 'Admin' %}
       <button type="submit" class="approve-btn">
         Approve Request
       </button>
