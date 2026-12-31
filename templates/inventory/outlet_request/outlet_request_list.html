@@ -379,23 +379,23 @@
                         </td>
 
                         <!-- Status -->
-<td>
-    {% with status=r.get_status_display|lower %}
-        {% if 'approved' in status %}
-            <span class="status-badge status-approved">
-                {{ r.get_status_display }}
-            </span>
-        {% elif 'pending' in status %}
-            <span class="status-badge status-pending">
-                {{ r.get_status_display }}
-            </span>
-        {% else %}
-            <span class="status-badge status-other">
-                {{ r.get_status_display }}
-            </span>
-        {% endif %}
-    {% endwith %}
-</td>
+                        <td>
+                            {% with status=r.get_status_display|lower %}
+                                {% if 'approved' in status %}
+                                    <span class="status-badge status-approved">
+                                        {{ r.get_status_display }}
+                                    </span>
+                                {% elif 'pending' in status %}
+                                    <span class="status-badge status-pending">
+                                        {{ r.get_status_display }}
+                                    </span>
+                                {% else %}
+                                    <span class="status-badge status-other">
+                                        {{ r.get_status_display }}
+                                    </span>
+                                {% endif %}
+                            {% endwith %}
+                        </td>
 
                         <td>
                             <span class="created-date">
