@@ -931,47 +931,23 @@
         </div>
 
 
-        <!-- Stock Receiving Button -->
         <div class="action-buttons">
 
-            {% if purchase.status != 'RECEIVED' and purchase.status != 'CANCELLED' and purchase.status != 'DRAFT' %}
+            {% if purchase.status != 'RECEIVED' and purchase.status != 'CANCELLED' %}
 
                 <button type="submit" class="inv-btn">
                     Receive Stock
                 </button>
 
             {% endif %}
-            
+
+            <a href="{% url 'supplier_purchase_list' %}" class="inv-btn-sec">
+                Back to List
+            </a>
+
         </div>
 
     </form>
-
-
-    <!-- Separate action section: outside receiving form -->
-    <div class="action-buttons">
-
-        {% if purchase.status == 'DRAFT' %}
-
-            <form
-                method="post"
-                action="{% url 'supplier_purchase_place_order' purchase.id %}"
-            >
-
-                {% csrf_token %}
-
-                <button type="submit" class="inv-btn">
-                    Place Purchase Order
-                </button>
-
-            </form>
-
-        {% endif %}
-
-        <a href="{% url 'supplier_purchase_list' %}" class="inv-btn-sec">
-            Back to List
-        </a>
-
-    </div>
 
 
     <!-- Stock Receiving Confirmation Modal -->

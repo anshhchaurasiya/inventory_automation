@@ -611,32 +611,18 @@
             ></textarea>
         </div>
 
+        <!-- Actions -->
+        <div class="form-footer">
 
-<!-- Actions -->
-<div class="form-footer">
+            <button type="submit" class="inv-btn">
+                Save Purchase Order
+            </button>
 
-    <button
-        type="submit"
-        name="status"
-        value="DRAFT"
-        class="inv-btn-sec">
-        Save as Draft
-    </button>
+            <a href="{% url 'supplier_purchase_list' %}" class="inv-btn-sec">
+                Cancel
+            </a>
 
-    <button
-        type="submit"
-        name="status"
-        value="ORDERED"
-        class="inv-btn">
-        Save Purchase Order
-    </button>
-
-    <a href="{% url 'supplier_purchase_list' %}" class="inv-btn-sec">
-        Cancel
-    </a>
-
-</div>
-
+        </div>
 
     </form>
 
