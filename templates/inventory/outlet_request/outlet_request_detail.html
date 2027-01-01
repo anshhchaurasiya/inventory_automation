@@ -124,12 +124,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 6px 12px;
+    padding: 7px 17px;
     border-radius: 20px;
     background: #eef2f7;
     color: #475569;
     border: 1px solid #e2e8f0;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 750;
     white-space: nowrap;
   }
@@ -315,9 +315,13 @@
   .request-actions {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
     gap: 11px;
     margin-top: 24px;
+    width: 100%;
+  }
+
+  .request-actions .reject-btn {
+    margin-left: auto;
   }
 
   .approve-btn {
@@ -332,14 +336,14 @@
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 4px 11px rgba(22, 163, 74, 0.15);
+    box-shadow: 0 4px 11px rgba(22, 55, 163, 0.15);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
   .approve-btn:hover {
-    background: linear-gradient(135deg, #166534, #15803d);
+    background: linear-gradient(135deg, #2c54b2, #305bc1);
     transform: translateY(-2px);
-    box-shadow: 0 7px 16px rgba(22, 163, 74, 0.22);
+    box-shadow: 0 7px 16px rgba(22, 71, 163, 0.22);
   }
 
   .reject-btn {
@@ -392,6 +396,20 @@
   }
 
   @media (max-width: 768px) {
+    .request-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .request-actions .reject-btn {
+      margin-left: 0;
+    }
+
+    .request-actions button,
+    .request-actions a {
+      width: 100%;
+    }
+
     .page-header {
       align-items: flex-start;
       padding: 21px;
@@ -553,23 +571,31 @@
       </tbody>
     </table>
 
-<!-- Actions -->
-<div class="request-actions">
+    <!-- Actions -->
+    <!-- Actions -->
+    <div class="request-actions">
 
-  {% if outlet_req.status == 'PENDING' and request.user.role == 'Admin' %}
-  <button type="submit" name="status" value="Approved" class="approve-btn">
-    Approve Request
-  </button>
-  <button type="submit" name="status" value="Rejected" class="reject-btn">
-    Reject Request
-  </button>
-  {% endif %}
+      {% if outlet_req.status == 'PENDING' and request.user.role == 'Admin' %}
 
-  <a href="{% url 'outlet_request_list' %}" class="back-list-btn">
-    Back to List
-  </a>
+      <button type="submit" name="status" value="Approved" class="approve-btn">
+        Approve Request
+      </button>
 
-</div>
+      {% endif %}
+
+      <a href="{% url 'outlet_request_list' %}" class="back-list-btn">
+        Back to List
+      </a>
+
+      {% if outlet_req.status == 'PENDING' and request.user.role == 'Admin' %}
+
+      <button type="submit" name="status" value="Rejected" class="reject-btn">
+        Reject Request
+      </button>
+
+      {% endif %}
+
+    </div>
 
   </form>
 

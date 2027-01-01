@@ -186,40 +186,76 @@
     }
 
     /* Status Badges */
-    .outlet-request-page .status-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 100px;
-        padding: 6px 11px;
-        border: 1px solid transparent;
-        border-radius: 7px;
-        font-size: 11px;
-        font-weight: 800;
-        white-space: nowrap;
-    }
+/* Status Badges */
+.outlet-request-page .status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 100px;
+    padding: 6px 11px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
 
-    /* Pending Approval */
-    .outlet-request-page .status-pending {
-        color: #a66b19;
-        background: #fff7e8;
-        border-color: #f2dfb9;
-    }
+/* Pending */
+.outlet-request-page .status-pending {
+    color: #a66b19;
+    background: #fff7e8;
+    border-color: #f2dfb9;
+}
 
-    /* Approved */
-    .outlet-request-page .status-approved {
-        color: #20835f;
-        background: #eaf8f1;
-        border-color: #c7ead8;
-    }
+/* Approved */
+.outlet-request-page .status-approved {
+    color: #20835f;
+    background: #eaf8f1;
+    border-color: #c7ead8;
+}
 
-    /* Other statuses */
-    .outlet-request-page .status-other {
-        color: #526b9b;
-        background: #edf3ff;
-        border-color: #dce6f5;
-    }
+/* Rejected */
+.outlet-request-page .status-rejected {
+    color: #c0393b;
+    background: #fff0f0;
+    border-color: #f2cccc;
+}
 
+/* Cancelled */
+.outlet-request-page .status-cancelled {
+    color: #7c3aed;
+    background: #f3edff;
+    border-color: #ddd0fa;
+}
+
+/* Draft */
+.outlet-request-page .status-draft {
+    color: #526174;
+    background: #f0f3f7;
+    border-color: #dce2ea;
+}
+
+/* Completed */
+.outlet-request-page .status-completed {
+    color: #1677a8;
+    background: #eaf6fc;
+    border-color: #c9e6f5;
+}
+
+/* In Progress */
+.outlet-request-page .status-in-progress {
+    color: #5265b5;
+    background: #eef0ff;
+    border-color: #d8dcfa;
+}
+
+/* Other / Fallback */
+.outlet-request-page .status-other {
+    color: #526b9b;
+    background: #edf3ff;
+    border-color: #dce6f5;
+}
+    
     /* Created Date */
     .outlet-request-page .created-date {
         color: #718096;
@@ -379,23 +415,44 @@
                         </td>
 
                         <!-- Status -->
-                        <td>
-                            {% with status=r.get_status_display|lower %}
-                                {% if 'approved' in status %}
-                                    <span class="status-badge status-approved">
-                                        {{ r.get_status_display }}
-                                    </span>
-                                {% elif 'pending' in status %}
-                                    <span class="status-badge status-pending">
-                                        {{ r.get_status_display }}
-                                    </span>
-                                {% else %}
-                                    <span class="status-badge status-other">
-                                        {{ r.get_status_display }}
-                                    </span>
-                                {% endif %}
-                            {% endwith %}
-                        </td>
+<!-- Status -->
+<td>
+    {% with status=r.get_status_display|lower %}
+        {% if 'pending' in status %}
+            <span class="status-badge status-pending">
+                {{ r.get_status_display }}
+            </span>
+        {% elif 'approved' in status %}
+            <span class="status-badge status-approved">
+                {{ r.get_status_display }}
+            </span>
+        {% elif 'rejected' in status %}
+            <span class="status-badge status-rejected">
+                {{ r.get_status_display }}
+            </span>
+        {% elif 'cancelled' in status or 'canceled' in status %}
+            <span class="status-badge status-cancelled">
+                {{ r.get_status_display }}
+            </span>
+        {% elif 'draft' in status %}
+            <span class="status-badge status-draft">
+                {{ r.get_status_display }}
+            </span>
+        {% elif 'completed' in status %}
+            <span class="status-badge status-completed">
+                {{ r.get_status_display }}
+            </span>
+        {% elif 'progress' in status %}
+            <span class="status-badge status-in-progress">
+                {{ r.get_status_display }}
+            </span>
+        {% else %}
+            <span class="status-badge status-other">
+                {{ r.get_status_display }}
+            </span>
+        {% endif %}
+    {% endwith %}
+</td>
 
                         <td>
                             <span class="created-date">
