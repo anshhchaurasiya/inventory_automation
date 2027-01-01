@@ -108,7 +108,7 @@
   }
 
   .info-value {
-    color: #172554;
+    color: #000000;
     font-size: 15px;
     font-weight: 750;
     overflow-wrap: anywhere;
@@ -119,31 +119,27 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 6px 12px;
+    padding: 7px 17px;
     border-radius: 20px;
     background: #eef2f7;
     color: #475569;
     border: 1px solid #e2e8f0;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 750;
     white-space: nowrap;
   }
 
-  .request-status.draft {
-    background: #eef2f7;
-    color: #475569;
-    border-color: #e2e8f0;
-  }
-
   .request-status.in_transit,
-  .request-status.partially_received {
+  .request-status.partially_received,
+    .request-status.draft {
     background: #fff7df;
     color: #946200;
     border-color: #f5dfa0;
   }
 
   .request-status.received,
-  .request-status.completed {
+  .request-status.completed,
+  .request-status.pending {
     background: #dcfce7;
     color: #15803d;
     border-color: #bbf7d0;
@@ -320,36 +316,44 @@
     border-radius: 8px;
   }
 
-  /* Actions */
-  .request-actions {
+.request-actions {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 11px;
     margin-top: 24px;
-  }
+    width: 100%;
+}
 
-  .approve-btn {
+.request-actions .delete-form {
+    margin-left: auto;
+}
+
+.request-actions form {
+    margin: 0;
+}
+
+.approve-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     padding: 11px 19px;
-    background: linear-gradient(135deg, #15803d, #16a34a);
+    background: linear-gradient(135deg, #315fe8, #4779f5);
     color: #fff;
     border: none;
     border-radius: 9px;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 4px 11px rgba(22, 163, 74, 0.15);
+    box-shadow: 0 4px 11px rgba(49, 95, 232, 0.16);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
+}
 
-  .approve-btn:hover {
-    background: linear-gradient(135deg, #166534, #15803d);
+.approve-btn:hover {
+    background: linear-gradient(135deg, #254dcc, #315fe8);
     transform: translateY(-2px);
-    box-shadow: 0 7px 16px rgba(22, 163, 74, 0.22);
-  }
+    box-shadow: 0 7px 16px rgba(49, 95, 232, 0.22);
+}
 
   .delete-btn {
     display: inline-flex;
@@ -398,6 +402,20 @@
   }
 
   @media (max-width: 768px) {
+.request-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .request-actions .delete-form {
+        margin-left: 0;
+    }
+
+    .request-actions button,
+    .request-actions a {
+        width: 100%;
+    }
+
     .page-header {
       align-items: flex-start;
       padding: 21px;
@@ -493,7 +511,7 @@
       {% if transfer.outlet_request %}
         Req #{{ transfer.outlet_request.id }}
       {% else %}
-        -
+        N/A
       {% endif %}
     </div>
   </div>
@@ -607,75 +625,52 @@
 
   </table>
 
-
-  
-<!-- Actions -->
 <div class="request-actions">
 
-    {% if transfer.status == 'IN_TRANSIT' or transfer.status == 'PARTIALLY_RECEIVED' %}
-      {% if request.user.role == 'Admin' or request.user.role == 'Manager' and request.user.outlet_id == transfer.destination_outlet_id %}
-
-        <form id="verify-transfer-form"
-              method="post"
-              action="{% url 'stock_transfer_verify' transfer.id %}">
-
-          {% csrf_token %}
-
-          <button type="submit" class="approve-btn">
-            Verify Receipt
-          </button>
-
-        </form>
-
-      {% endif %}
-    {% endif %}
-
-    <!-- Dispatch Action -->
     {% if transfer.status == 'DRAFT' %}
       {% if transfer.source_outlet_id == request.user.outlet_id or request.user.role == 'Admin' %}
-
         <form method="post"
               action="{% url 'stock_transfer_dispatch' transfer.id %}">
-
           {% csrf_token %}
-
           <button type="submit" class="approve-btn">
             Dispatch from {{ transfer.source_outlet.name }}
           </button>
-
         </form>
-
       {% endif %}
     {% endif %}
 
-    <!-- Delete Action -->
-    {% if transfer.status == 'DRAFT' %}
-      {% if request.user.role == 'Admin' or request.user.role == 'Manager' and request.user.outlet_id == transfer.source_outlet_id %}
-
-        <form method="POST"
-              action="{% url 'stock_transfer_delete' transfer.id %}"
-              onsubmit="return confirm('Are you sure you want to delete this draft stock transfer?');">
-
+    {% if transfer.status == 'IN_TRANSIT' or transfer.status == 'PARTIALLY_RECEIVED' %}
+      {% if request.user.role == 'Admin' or request.user.role == 'Manager' and request.user.outlet_id == transfer.destination_outlet_id %}
+        <form id="verify-transfer-form"
+              method="post"
+              action="{% url 'stock_transfer_verify' transfer.id %}">
           {% csrf_token %}
-
-          <button type="submit" class="delete-btn">
-            Delete Transfer
+          <button type="submit" class="approve-btn">
+            Verify Receipt
           </button>
-
         </form>
-
       {% endif %}
     {% endif %}
 
-    <!-- Back to List -->
     <a href="{% url 'stock_transfer_list' %}" class="back-list-btn">
       Back to List
     </a>
 
+    {% if transfer.status == 'DRAFT' %}
+      {% if request.user.role == 'Admin' or request.user.role == 'Manager' and request.user.outlet_id == transfer.source_outlet_id %}
+        <form class="delete-form"
+              method="POST"
+              action="{% url 'stock_transfer_delete' transfer.id %}"
+              onsubmit="return confirm('Are you sure you want to delete this draft stock transfer?');">
+          {% csrf_token %}
+          <button type="submit" class="delete-btn">
+            Delete Transfer
+          </button>
+        </form>
+      {% endif %}
+    {% endif %}
+
 </div>
-
-
-
 
 <!-- Receipt Quantity Validation -->
 <script>

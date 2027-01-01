@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Supplier Details{% endblock %}
@@ -6,40 +7,46 @@
 <style>
     .supplier-detail-page {
         min-height: calc(100vh - 60px);
-        padding: 30px 24px;
-        background: #f6f6f7;
-        color: #202223;
+        padding: 24px;
+        color: #24324b;
         font-family: Arial, sans-serif;
     }
 
+    /* Main Card */
+
     .detail-card {
         width: 100%;
-        max-width: none;
         margin: 0;
         background: #fff;
-        border: 1px solid #e1e3e5;
+        border: 1px solid #e1e8f1;
         border-radius: 12px;
         overflow: hidden;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+        box-shadow: 0 3px 12px rgba(31, 54, 88, .04);
     }
 
+    /* Header */
+
     .detail-header {
-        padding: 24px 28px;
-        border-bottom: 1px solid #e1e3e5;
+        padding: 22px 26px;
+        border-bottom: 1px solid #dfe7f6;
+        background: linear-gradient(120deg, #eef4ff 0%, #f7f9ff 55%, #f0f7ff 100%);
     }
 
     .detail-header h2 {
         margin: 0;
         font-size: 23px;
-        font-weight: 600;
-        color: #202223;
+        font-weight: 700;
+        color: #233b65;
+        letter-spacing: -0.4px;
     }
 
     .detail-header p {
-        margin: 8px 0 0;
+        margin: 7px 0 0;
         font-size: 13px;
-        color: #6d7175;
+        color: #71809a;
     }
+
+    /* Body */
 
     .detail-body {
         padding: 28px;
@@ -47,15 +54,15 @@
 
     .section-title {
         margin-bottom: 22px;
-        font-size: 16px;
-        font-weight: 600;
-        color: #202223;
+        font-size: 15px;
+        font-weight: 700;
+        color: #2c4265;
     }
 
     .form-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 20px 16px;
+        gap: 22px 20px;
     }
 
     .form-group {
@@ -71,156 +78,173 @@
     .form-group label {
         margin-bottom: 8px;
         font-size: 13px;
-        font-weight: 500;
-        color: #616161;
+        font-weight: 600;
+        color: #52627d;
     }
 
     .required {
-        color: #b42318;
+        color: #c24141;
     }
+
+    /* Form Controls */
 
     .form-group input,
     .form-group textarea {
         width: 100%;
         box-sizing: border-box;
-        padding: 12px 14px;
-        border: 1px solid #c9cccf;
+        padding: 11px 13px;
+        border: 1px solid #dce3ed;
         border-radius: 8px;
         background: #fff;
-        color: #202223;
-        font-size: 14px;
+        color: #34445e;
+        font-size: 13px;
         font-family: inherit;
         outline: none;
-        transition: border-color 0.2s, box-shadow 0.2s;
+        transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+
+    .form-group input:hover,
+    .form-group textarea:hover {
+        border-color: #b9c9df;
     }
 
     .form-group input:focus,
     .form-group textarea:focus {
-        border-color: #303030;
-        box-shadow: 0 0 0 3px rgba(48, 48, 48, 0.10);
+        border-color: #8eaddc;
+        background: #f8fbff;
+        box-shadow: 0 0 0 3px rgba(75, 126, 194, .09);
     }
 
     .form-group textarea {
         resize: vertical;
-        min-height: 100px;
+        min-height: 105px;
+        line-height: 1.5;
     }
 
+    /* Validation Errors */
+
     .error {
-        margin-bottom: 22px;
-        padding: 14px 18px;
-        background: #fce4e4;
-        color: #b42318;
-        border: 1px solid #f5c2c2;
-        border-radius: 8px;
+        margin-bottom: 24px;
+        padding: 15px 18px;
+        background: #fff7f7;
+        color: #a63b3b;
+        border: 1px solid #f0d1d1;
+        border-radius: 9px;
         font-size: 13px;
+    }
+
+    .error strong {
+        display: block;
+        margin-bottom: 8px;
+        color: #a12f2f;
     }
 
     .error p {
         margin: 5px 0;
+        line-height: 1.5;
     }
+
+    /* Buttons */
 
     .btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 11px 18px;
-        border: 1px solid #c9cccf;
+        padding: 10px 18px;
+        border: 1px solid #d3dce8;
         border-radius: 8px;
-        font-size: 14px;
-        font-weight: 500;
+        font-size: 13px;
+        font-weight: 600;
         text-decoration: none;
         cursor: pointer;
+        transition: all .2s ease;
     }
 
     .btn-primary {
-        background: #303030;
+        background: #2859a8;
         color: #fff;
-        border-color: #303030;
+        border-color: #2859a8;
     }
 
     .btn-primary:hover {
-        background: #1a1a1a;
+        background: #204987;
+        border-color: #204987;
         color: #fff;
+        box-shadow: 0 3px 9px rgba(40, 89, 168, .15);
     }
 
     .btn-secondary {
         background: #fff;
-        color: #303030;
+        color: #52627d;
     }
 
     .btn-secondary:hover {
-        background: #f3f4f6;
-        color: #202223;
+        background: #f3f6fb;
+        color: #344766;
     }
+
+    /* Form Footer */
 
     .form-footer {
         display: flex;
         justify-content: flex-end;
-        padding: 20px 28px;
-        background: #fafafa;
-        border-top: 1px solid #e1e3e5;
+        padding: 19px 28px;
+        margin: 26px -28px -28px;
+        background: #f8faff;
+        border-top: 1px solid #e8edf4;
     }
+
+    /* Delete Section */
 
     .delete-section {
         margin-top: 28px;
-        padding: 20px;
+        padding: 20px 22px;
         background: #fffafa;
-        border: 1px solid #f1d5d5;
+        border: 1px solid #f0dddd;
         border-radius: 10px;
     }
 
     .delete-section h3 {
-        margin: 0 0 8px;
-        font-size: 15px;
-        font-weight: 600;
-        color: #b42318;
+        margin: 0 0 7px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #a94747;
     }
 
     .delete-section p {
         margin: 0 0 16px;
-        color: #6d7175;
-        font-size: 13px;
+        color: #788397;
+        font-size: 12px;
         line-height: 1.6;
     }
 
     .btn-danger {
         background: #fff;
-        color: #b42318;
-        border-color: #e5a5a5;
+        color: #b54747;
+        border-color: #e5baba;
     }
 
     .btn-danger:hover {
-        background: #fce4e4;
+        background: #fff1f1;
+        border-color: #d99b9b;
+        color: #963737;
     }
 
-    .back-link {
-        display: inline-block;
-        margin-top: 22px;
-        color: #303030;
-        font-size: 14px;
-        font-weight: 500;
-        text-decoration: none;
-    }
+    /* Responsive */
 
-    .back-link:hover {
-        text-decoration: underline;
-    }
+    @media (max-width: 768px) {
+        .supplier-detail-page {
+            padding: 18px 14px;
+        }
 
-    .form-actions-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 16px;
-        flex-wrap: wrap;
-    }
+        .detail-body {
+            padding: 22px 18px;
+        }
 
-    .form-actions-row .delete-section {
-        margin-top: 0;
-        flex: 1;
-    }
-
-    .form-actions-row .delete-section p {
-        margin-bottom: 12px;
+        .form-footer {
+            margin: 24px -18px -22px;
+            padding: 18px;
+        }
     }
 
     @media (max-width: 600px) {
@@ -228,13 +252,21 @@
             padding: 16px 10px;
         }
 
-        .detail-header,
+        .detail-header {
+            padding: 19px 17px;
+        }
+
+        .detail-header h2 {
+            font-size: 21px;
+        }
+
         .detail-body {
             padding: 20px 16px;
         }
 
         .form-grid {
             grid-template-columns: 1fr;
+            gap: 18px;
         }
 
         .full-width {
@@ -242,13 +274,18 @@
         }
 
         .form-footer {
-            padding: 18px 16px;
+            margin: 22px -16px -20px;
+            padding: 16px;
         }
 
         .form-footer .btn,
         .delete-section .btn {
             width: 100%;
             box-sizing: border-box;
+        }
+
+        .delete-section {
+            padding: 18px;
         }
     }
 </style>
@@ -259,6 +296,8 @@
 <div class="supplier-detail-page">
 
     <div class="detail-card">
+
+        <!-- Header -->
 
         <div class="detail-header">
             <h2>Supplier Details</h2>
@@ -303,13 +342,13 @@
                             pattern="[6-9][0-9]{9}" maxlength="10" minlength="10">
                     </div>
 
-                    <div class="form-group ">
+                    <div class="form-group">
                         <label>Email <span class="required">*</span></label>
                         <input type="email" name="email" value="{{ form_data.email|default:supplier.email }}"
                             maxlength="254" required>
                     </div>
 
-                    <div class="form-group ">
+                    <div class="form-group">
                         <label>GST Number</label>
                         <input type="text" name="gst_number"
                             value="{{ form_data.gst_number|default:supplier.gst_number }}"
@@ -332,6 +371,8 @@
                 </div>
 
             </form>
+
+            <!-- Delete Supplier -->
 
             <div class="delete-section">
                 <h3>Delete Supplier</h3>
