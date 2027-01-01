@@ -150,3 +150,32 @@ def supplier_purchase_place_order(request, purchase_id):
     messages.success(request, 'Purchase order placed successfully.')
 
     return redirect('supplier_purchase_detail', purchase_id=purchase.id)
+
+@login_required
+def supplier_purchase_cancel(request, purchase_id):
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+
+    purchase = get_object_or_404(SupplierPurchase, pk=purchase_id)
+
+    if purchase.status == 'ORDERED':
+        purchase.status = 'CANCELED'
+        purchase.save(update_fields=['status'])
+        messages.success(request, 'Purchase order canceled successfully.')
+        return redirect('supplier_purchase_detail', purchase_id=purchase.id)
+
+    elif purchase.status == 'DRAFT':
+        purchase.delete()
+        messages.success(request, 'Purchase order deleted successfully.')
+        return redirect('supplier_purchase_list')
+    
+    else:
+        messages.error(request, 'Invalid purchase status.')
+        return redirect('supplier_purchase_detail', purchase_id=purchase.id)
+    
+
+    
+
+
+
+    
