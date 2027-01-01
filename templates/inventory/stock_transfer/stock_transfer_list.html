@@ -272,21 +272,60 @@
         color: #9aa5b5;
     }
 
-    /* Status Badge */
-    .stock-transfer-page .status-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 100px;
-        padding: 6px 11px;
-        border: 1px solid #dce6f5;
-        border-radius: 7px;
-        color: #526b9b;
-        background: #edf3ff;
-        font-size: 11px;
-        font-weight: 800;
-        white-space: nowrap;
-    }
+/* Status Badges */
+.stock-transfer-page .status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 100px;
+    padding: 6px 11px;
+    border: 1px solid transparent;
+    border-radius: 15px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* Status Badges */
+.stock-transfer-page .status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #eef2f7;
+    color: #383838 !important;
+    border: 1px solid #e2e8f0;
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+/* In Transit / Partially Received */
+.stock-transfer-page .status-badge.status-in-transit,
+.stock-transfer-page .status-badge.status-partially-received,
+.stock-transfer-page .status-badge.status-draft {
+    background: #fff7df;
+    color: #946200;
+    border-color: #f5dfa0;
+}
+
+/* Received / Completed / Pending */
+.stock-transfer-page .status-badge.status-received,
+.stock-transfer-page .status-badge.status-completed,
+.stock-transfer-page .status-badge.status-pending {
+    background: #dcfce7;
+    color: #15803d;
+    border-color: #bbf7d0;
+}
+
+/* Cancelled / Rejected */
+.stock-transfer-page .status-badge.status-cancelled,
+.stock-transfer-page .status-badge.status-rejected {
+    background: #fee2e2;
+    color: #b91c1c;
+    border-color: #fecaca;
+}
 
     /* Created Date */
     .stock-transfer-page .created-date {
@@ -479,15 +518,26 @@
                                     Req #{{ t.outlet_request.id }}
                                 </span>
                             {% else %}
-                                <span class="no-request">-</span>
+                                <span class="no-request">N/A</span>
                             {% endif %}
                         </td>
 
-                        <td>
-                            <span class="status-badge">
-                                {{ t.get_status_display }}
-                            </span>
-                        </td>
+<td>
+    {% with status=t.status|lower %}
+        <span class="status-badge
+            {% if status == 'draft' %}status-draft
+            {% elif status == 'pending' %}status-pending
+            {% elif status == 'approved' %}status-approved
+            {% elif status == 'in_transit' or status == 'in transit' %}status-in-transit
+            {% elif status == 'partially_received' or status == 'partially received' %}status-partially-received
+            {% elif status == 'received' %}status-received
+            {% elif status == 'rejected' %}status-rejected
+            {% elif status == 'cancelled' or status == 'canceled' %}status-cancelled
+            {% endif %}">
+            {{ t.get_status_display }}
+        </span>
+    {% endwith %}
+</td>
 
                         <td>
                             <span class="created-date">

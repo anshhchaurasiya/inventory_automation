@@ -109,42 +109,54 @@
     }
 
     /* Table */
-    .movement-table {
-        width: 100%;
-        min-width: 1200px;
-        border-collapse: separate;
-        border-spacing: 0;
-    }
+/* Table */
+.movement-table {
+    width: 100%;
+    min-width: 1200px;
+    border-collapse: separate;
+    border-spacing: 0 2px;
+}
 
-    .movement-table th {
-        padding: 14px 13px;
-        background: #edf3ff;
-        color: #3c568e;
-        font-size: 11px;
-        font-weight: 750;
-        text-align: left;
-        text-transform: uppercase;
-        letter-spacing: 0.55px;
-        white-space: nowrap;
-        border-bottom: 1px solid #e3eaf5;
-    }
+.movement-table th {
+    padding: 14px 13px;
+    background: #edf3ff;
+    color: #3c568e;
+    font-size: 11px;
+    font-weight: 750;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.55px;
+    white-space: nowrap;
+    border-bottom: none;
+}
 
+.movement-table td {
+    padding: 15px 13px;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    border-top: 1px solid #edf0f6;
+    border-bottom: 1px solid #edf0f6;
+    vertical-align: middle;
+}
+
+/* Row separation */
+.movement-table tbody tr td:first-child {
+    border-left: 1px solid #edf0f6;
+    border-radius: 0px 0 0 0px;
+}
+
+.movement-table tbody tr td:last-child {
+    border-right: 1px solid #edf0f6;
+    border-radius: 0 0px 0px 0;
+}
     .movement-table th:first-child {
         border-radius: 9px 0 0 0;
     }
 
     .movement-table th:last-child {
         border-radius: 0 9px 0 0;
-    }
-
-    .movement-table td {
-        padding: 14px 13px;
-        color: #475569;
-        font-size: 13px;
-        font-weight: 500;
-        white-space: nowrap;
-        border-bottom: 1px solid #edf0f6;
-        vertical-align: middle;
     }
 
     .movement-table tbody tr {
@@ -235,6 +247,39 @@
         background: #f1f5f9;
         color: #475569;
     }
+
+    /* Light Row Colors Based on Movement Type */
+
+   /* Light Row Colors Based on Movement Type */
+
+.movement-row.purchase-in-row td {
+    background: #f2fbf5;
+}
+
+.movement-row.transfer-out-row td {
+    background: #f3f7ff;
+}
+
+.movement-row.transfer-in-row td {
+    background: #f5f4ff;
+}
+
+.movement-row.return-in-row td {
+    background: #fffbf0;
+}
+
+.movement-row.damage-row td {
+    background: #fff5f5;
+}
+
+.movement-row.adjustment-row td {
+    background: #f7f9fc;
+}
+
+/* Slightly stronger hover effect */
+.movement-table tbody tr:hover td {
+    background: #edf3ff;
+}
 
     /* Reference and Batch */
     .reference-value {
@@ -350,7 +395,14 @@
 
                     {% for movement in stock_movement %}
 
-                    <tr>
+                    <tr class="movement-row
+    {% if movement.movement_type == 'PURCHASE_IN' %}purchase-in-row
+    {% elif movement.movement_type == 'TRANSFER_OUT' %}transfer-out-row
+    {% elif movement.movement_type == 'TRANSFER_IN' %}transfer-in-row
+    {% elif movement.movement_type == 'RETURN_IN' %}return-in-row
+    {% elif movement.movement_type == 'DAMAGE' %}damage-row
+    {% elif movement.movement_type == 'ADJUSTMENT' %}adjustment-row
+    {% endif %}">
                         <td class="serial-number">
                             {{ forloop.counter }}
                         </td>
