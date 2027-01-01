@@ -933,7 +933,7 @@
 
         <div class="action-buttons">
 
-            {% if purchase.status != 'RECEIVED' and purchase.status != 'CANCELLED' %}
+            {% if purchase.status != 'RECEIVED' and purchase.status != 'CANCELLED' and purchase.status != 'DRAFT' %}
 
                 <button type="submit" class="inv-btn">
                     Receive Stock
@@ -941,6 +941,7 @@
 
             {% endif %}
 
+            
             <a href="{% url 'supplier_purchase_list' %}" class="inv-btn-sec">
                 Back to List
             </a>

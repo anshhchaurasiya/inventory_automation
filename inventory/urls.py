@@ -1,7 +1,7 @@
 from django.urls import path
 from inventory.views import SupplierView, SupplierDetailView
 from inventory.views.product_view import ProductView, add_existing_product
-from .views import supplier_purchase_list,supplier_purchase_create,supplier_purchase_detail,supplier_purchase_receive
+from .views import supplier_purchase_list,supplier_purchase_create,supplier_purchase_detail,supplier_purchase_receive,supplier_purchase_place_order
 from .views import outlet_request_list,outlet_request_create,outlet_request_detail,outlet_request_approve
 from .views import stock_transfer_list,StockTransferCreateView,stock_transfer_detail,stock_transfer_dispatch,stock_transfer_verify,stock_transfer_delete
 from .views import stock_movement
@@ -19,6 +19,7 @@ urlpatterns = [
     path('purchases/create/', supplier_purchase_create, name='supplier_purchase_create'),
     path('purchases/<int:purchase_id>/', supplier_purchase_detail, name='supplier_purchase_detail'),
     path('purchases/<int:purchase_id>/receive/', supplier_purchase_receive, name='supplier_purchase_receive'),
+    path('purchases/<int:purchase_id>/place-order/', supplier_purchase_place_order, name='supplier_purchase_place_order'),
 
     path('requests/', outlet_request_list, name='outlet_request_list'),
     path('requests/create/', outlet_request_create, name='outlet_request_create'),

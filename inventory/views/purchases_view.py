@@ -1,6 +1,6 @@
 from decimal import Decimal
 import uuid
-
+from django.http import HttpResponseNotAllowed
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
@@ -19,7 +19,7 @@ def supplier_purchase_list(request):
     )
     return render(
         request,
-        'inventory/purchase/supplier_purchase_list.html',
+        'inventory/supplier_purchase/supplier_purchase_list.html',
         {'purchases': purchases},
     )
 
@@ -31,6 +31,7 @@ def supplier_purchase_create(request):
         warehouse_id = request.POST.get('warehouse')
         invoice_number = request.POST.get('invoice_number', '').strip()
         notes = request.POST.get('notes', '').strip()
+        status=request.POST.get('status', 'DRAFT').strip()
 
         product_ids = request.POST.getlist('product_id')
         quantities = request.POST.getlist('ordered_qty')
@@ -50,7 +51,7 @@ def supplier_purchase_create(request):
             supplier_id=supplier_id,
             warehouse_id=warehouse_id,
             invoice_number=invoice_number or None,
-            status='ORDERED',
+            status=status,
             notes=notes or None,
             created_by=request.user,
         )
@@ -77,7 +78,7 @@ def supplier_purchase_create(request):
         'warehouses': Outlet.objects.filter(outlet_type='Warehouse').order_by('name'),
         'products': Product.objects.all().order_by('name'),
     }
-    return render(request, 'inventory/purchase/supplier_purchase_create.html', context)
+    return render(request, 'inventory/supplier_purchase/supplier_purchase_create.html', context)
 
 
 @login_required
@@ -90,7 +91,7 @@ def supplier_purchase_detail(request, purchase_id):
 
     return render(
         request,
-        'inventory/purchase/supplier_purchase_detail.html',
+        'inventory/supplier_purchase/supplier_purchase_detail.html',
         {'purchase': purchase},
     )
 
@@ -127,5 +128,25 @@ def supplier_purchase_receive(request, purchase_id):
             messages.success(request, f'Stock received for purchase order #{purchase.id}.')
         except ValidationError as exc:
             messages.error(request, str(exc))
+
+    return redirect('supplier_purchase_detail', purchase_id=purchase.id)
+
+
+@login_required
+def supplier_purchase_place_order(request, purchase_id):
+
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+
+    purchase = get_object_or_404(SupplierPurchase, pk=purchase_id)
+
+    if purchase.status != 'DRAFT':
+        messages.error(request, 'Only draft purchases can be placed.')
+        return redirect('supplier_purchase_detail', purchase_id=purchase.id)
+
+    purchase.status = 'ORDERED'
+    purchase.save(update_fields=['status'])
+
+    messages.success(request, 'Purchase order placed successfully.')
 
     return redirect('supplier_purchase_detail', purchase_id=purchase.id)
